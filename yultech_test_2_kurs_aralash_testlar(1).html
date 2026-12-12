@@ -1,0 +1,3115 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>YulTech-Test • 2-kurs Aralash Testlar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        tealPrimary: '#1F6E61',
+                        tealDark: '#18584D',
+                        tealLight: '#E8F3F1',
+                        pageBg: '#F2F5F4',
+                        cardBorder: '#E6ECEA',
+                        badgeBg: '#EDF2F7',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base typography and soft mint-gray page background */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #F2F5F4;
+            color: #1A202C;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* Crisp white rounded cards with subtle depth */
+        .app-card {
+            background: #FFFFFF;
+            border: 1px solid #E6ECEA;
+            box-shadow: 0 2px 10px rgba(15, 35, 32, 0.035);
+            border-radius: 18px;
+        }
+
+        /* Option card styling */
+        .option-btn {
+            background: #FFFFFF;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 14px;
+            transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: #CBD5E1;
+            background-color: #F8FAFC;
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        /* Selected option styling in Exam Mode */
+        .option-selected {
+            background-color: #EBF5F3 !important;
+            border-color: #1F6E61 !important;
+        }
+        .option-selected .option-badge {
+            background-color: #1F6E61 !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Instant Green Feedback for Correct Choice */
+        .option-correct {
+            background-color: #E6F4EA !important;
+            border-color: #2E7D32 !important;
+            color: #1B4332 !important;
+        }
+        .option-correct .option-badge {
+            background-color: #2E7D32 !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Instant Red Feedback for Incorrect Choice */
+        .option-wrong {
+            background-color: #FCE8E6 !important;
+            border-color: #C5221F !important;
+            color: #7F1D1D !important;
+        }
+        .option-wrong .option-badge {
+            background-color: #C5221F !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Smooth fade-in transition */
+        .fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Subtle custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F2F5F4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between select-none">
+
+    <!-- ==================== STICKY TOP HEADER (#1F6E61) ==================== -->
+    <header class="sticky top-0 z-40 bg-[#1F6E61] text-white shadow-sm">
+        <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- Site Title & Subtitle -->
+            <div class="min-w-0 flex-1 cursor-pointer" onclick="goHome()">
+                <h1 class="text-[17px] sm:text-[19px] font-bold leading-tight truncate tracking-tight">
+                    YulTech-Test
+                </h1>
+                <p class="text-[12px] sm:text-[13px] text-white/80 truncate mt-0.5 font-normal">
+                    2-kurs • Aralash testlar (Barcha mavzular)
+                </p>
+            </div>
+
+            <!-- Top Bar Action Pills: Bosh sahifa & Sozlamalar -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="goHome()"
+                        class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[12.5px] sm:text-[13.5px] font-semibold bg-white/15 hover:bg-white/25 active:bg-white/30 border border-white/20 transition">
+                    <span class="text-sm leading-none">🏠</span>
+                    <span>Bosh sahifa</span>
+                </button>
+                <button type="button" onclick="openSettings()"
+                        class="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[12.5px] sm:text-[13.5px] font-semibold bg-white/15 hover:bg-white/25 active:bg-white/30 border border-white/20 transition">
+                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/90" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span>Sozlamalar</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-1 w-full max-w-2xl mx-auto px-3.5 sm:px-5 pt-4 pb-28">
+
+        <!-- VIEW 1: HOME / DASHBOARD -->
+        <section id="view-home" class="space-y-4 fade-in">
+            <!-- Resume Unfinished Test Banner (Shown automatically when saved progress exists in localStorage) -->
+            <div id="resume-banner" class="hidden app-card p-4 border-l-4 border-l-[#1F6E61] flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-sm font-bold text-gray-900 truncate">Davom etayotgan test topildi</p>
+                    <p id="resume-meta" class="text-xs text-gray-500 mt-0.5 truncate">Savol 1 / 201</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="discardSavedSession()" class="px-2.5 py-2 rounded-xl text-xs font-semibold text-gray-500 hover:bg-gray-100 transition">
+                        Bekor
+                    </button>
+                    <button type="button" onclick="resumeSavedQuiz()" class="px-3.5 py-2 rounded-xl bg-[#1F6E61] hover:bg-[#18584D] text-white text-xs sm:text-sm font-bold transition">
+                        Davom ettirish →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Primary Test Modes Card -->
+            <div class="app-card p-5 sm:p-6">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[#E8F3F1] text-[#1F6E61] mb-2">
+                            <span class="w-2 h-2 rounded-full bg-[#1F6E61]"></span>
+                            test 2-KURS_2 bazasi
+                        </span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight">
+                            Aralash testni boshlash
+                        </h2>
+                        <p class="text-sm text-gray-500 mt-1 leading-relaxed">
+                            Har safar yangi test boshlanganda savollar va A/B/C/D variantlar avtomatik aralashtiriladi.
+                        </p>
+                    </div>
+                    <div class="shrink-0 text-right bg-[#F2F5F4] px-3.5 py-2.5 rounded-2xl border border-[#E2E8E6]">
+                        <div id="home-total-questions" class="text-xl sm:text-2xl font-extrabold text-[#1F6E61]">201</div>
+                        <div class="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">Savollar</div>
+                    </div>
+                </div>
+
+                <div class="mt-5 space-y-3">
+                    <!-- Button 1: Full Mixed Test (All 201 Questions, Practice Mode) -->
+                    <button type="button" onclick="startQuizMode('all')"
+                            class="w-full text-left p-4 rounded-2xl bg-[#1F6E61] hover:bg-[#18584D] active:scale-[0.99] text-white shadow-sm transition flex items-center justify-between group">
+                        <div class="pr-3">
+                            <div class="text-base sm:text-[17px] font-bold">
+                                Aralash test (Barcha mavzular)
+                            </div>
+                            <p class="text-xs sm:text-sm text-white/80 mt-0.5">
+                                <span id="home-all-label">201 ta savol</span> • ∞ Cheksiz • Darhol javob tekshiruvi
+                            </p>
+                        </div>
+                        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 group-hover:translate-x-0.5 transition">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                            </svg>
+                        </div>
+                    </button>
+
+                    <!-- Button 2: Quick 30-Question Practice -->
+                    <button type="button" onclick="startQuizMode('practice30')"
+                            class="w-full text-left p-4 rounded-2xl bg-white hover:bg-gray-50 active:scale-[0.99] border border-[#E2E8F0] transition flex items-center justify-between group">
+                        <div class="pr-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base font-bold text-gray-900">Tezkor mashq (30 ta savol)</span>
+                                <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-[#E8F3F1] text-[#1F6E61]">∞ Cheksiz</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                                Tasodifiy 30 ta savol • Har javobdan so‘ng yashil/qizil natija
+                            </p>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-[#EDF2F7] text-gray-700 flex items-center justify-center shrink-0 group-hover:bg-[#1F6E61] group-hover:text-white transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </div>
+                    </button>
+
+                    <!-- Button 3: Exam Mode (50 Questions, Graded Summary & Review) -->
+                    <button type="button" onclick="startQuizMode('exam50')"
+                            class="w-full text-left p-4 rounded-2xl bg-white hover:bg-gray-50 active:scale-[0.99] border border-[#E2E8F0] transition flex items-center justify-between group">
+                        <div class="pr-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-base font-bold text-gray-900">Imtihon rejimi (50 ta savol)</span>
+                                <span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-amber-50 text-amber-700">Yakuniy baho</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+                                Yakunda ball, foiz hamda barcha savollar bo‘yicha batafsil tahlil
+                            </p>
+                        </div>
+                        <div class="w-9 h-9 rounded-xl bg-[#EDF2F7] text-gray-700 flex items-center justify-center shrink-0 group-hover:bg-[#1F6E61] group-hover:text-white transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Last Result Summary Card (If user has completed a test before) -->
+            <div id="last-result-card" class="hidden app-card p-4 sm:p-5 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-gray-400">Oxirgi natija</div>
+                    <div id="last-result-title" class="text-sm font-bold text-gray-900 mt-0.5">Aralash test</div>
+                    <div id="last-result-stats" class="text-xs text-gray-500 mt-0.5">0 / 0 to‘g‘ri</div>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="last-result-percent" class="text-2xl font-extrabold text-[#1F6E61]">0%</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: ACTIVE QUIZ SCREEN -->
+        <section id="view-quiz" class="hidden space-y-3.5 fade-in">
+            <!-- Status Card: "Savol X / Y", "Aralash test (Barcha mavzular)", and "∞ Cheksiz" / Mode badge -->
+            <div class="app-card px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <div id="quiz-counter" class="text-[16px] sm:text-[17px] font-bold text-[#1F6E61] leading-snug">
+                        Savol 1 / 201
+                    </div>
+                    <div id="quiz-subtitle" class="text-[12.5px] sm:text-[13px] text-gray-500 mt-0.5 truncate">
+                        Aralash test (Barcha mavzular)
+                    </div>
+                </div>
+
+                <!-- Right Pill Badge ("∞ Cheksiz" in Practice mode or "Imtihon" in Exam mode) -->
+                <div id="quiz-mode-badge"
+                     class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2F5F4] border border-[#E2E8E6] text-gray-800 font-semibold text-[13px] sm:text-[14px] shrink-0">
+                    <span class="text-base leading-none">∞</span>
+                    <span>Cheksiz</span>
+                </div>
+            </div>
+
+            <!-- Thin Progress Bar -->
+            <div class="w-full h-1.5 bg-[#E2E8E6] rounded-full overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full bg-[#1F6E61] rounded-full transition-all duration-300 ease-out" style="width: 1%;"></div>
+            </div>
+
+            <!-- Question & A/B/C/D Options Card -->
+            <div class="app-card p-5 sm:p-6">
+                <h2 id="question-heading" class="text-[17.5px] sm:text-[19.5px] font-bold text-[#1A202C] leading-[1.42] mb-5 select-text">
+                    1. Savol matni...
+                </h2>
+
+                <div id="options-list" class="space-y-3">
+                    <!-- Option buttons injected by JS -->
+                </div>
+
+                <!-- Instant Feedback Status Strip (Practice mode after choosing an option) -->
+                <div id="instant-feedback-box" class="hidden mt-4 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-2">
+                    <span id="instant-feedback-message"></span>
+                    <span id="instant-feedback-score" class="font-extrabold shrink-0"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: GRADED SUMMARY & FULL QUESTION-BY-QUESTION REVIEW -->
+        <section id="view-results" class="hidden space-y-4 fade-in">
+            <div class="app-card p-6 text-center">
+                <div id="summary-icon" class="w-16 h-16 mx-auto rounded-2xl bg-[#E8F3F1] text-[#1F6E61] flex items-center justify-center text-3xl mb-3">
+                    📊
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-gray-900">Test yakunlandi!</h2>
+                <p id="summary-mode-label" class="text-sm text-gray-500 mt-1">Aralash test (Barcha mavzular)</p>
+
+                <!-- Score & Percentage -->
+                <div class="my-5 inline-flex flex-col items-center justify-center px-8 py-4 rounded-2xl bg-[#F2F5F4] border border-[#E2E8E6]">
+                    <span id="summary-percentage" class="text-3xl sm:text-4xl font-extrabold text-[#1F6E61]">0%</span>
+                    <span id="summary-score-fraction" class="text-xs sm:text-sm font-bold text-gray-700 mt-1">0 / 0 to‘g‘ri</span>
+                </div>
+
+                <!-- Breakdown: To'g'ri / Xato / Belgilanmagan -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3 text-center">
+                    <div class="p-3 rounded-2xl bg-[#E6F4EA] border border-emerald-200/80">
+                        <div id="summary-correct" class="text-xl sm:text-2xl font-extrabold text-[#2E7D32]">0</div>
+                        <div class="text-xs font-semibold text-emerald-800 mt-0.5">To‘g‘ri</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-[#FCE8E6] border border-red-200/80">
+                        <div id="summary-wrong" class="text-xl sm:text-2xl font-extrabold text-[#C5221F]">0</div>
+                        <div class="text-xs font-semibold text-red-800 mt-0.5">Xato</div>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-gray-100 border border-gray-200/80">
+                        <div id="summary-unanswered" class="text-xl sm:text-2xl font-extrabold text-gray-700">0</div>
+                        <div class="text-xs font-semibold text-gray-600 mt-0.5">Belgilanmagan</div>
+                    </div>
+                </div>
+
+                <!-- Restart & Review Actions -->
+                <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
+                    <button type="button" onclick="restartShuffledTest()"
+                            class="flex-1 py-3.5 px-4 rounded-[14px] bg-[#1F6E61] hover:bg-[#18584D] text-white font-bold text-sm sm:text-[15px] shadow-sm transition">
+                        🔄 Qayta boshlash (Yangi aralash)
+                    </button>
+                    <button type="button" onclick="scrollToReview()"
+                            class="flex-1 py-3.5 px-4 rounded-[14px] bg-white hover:bg-gray-50 text-gray-800 border border-[#DCE3E1] font-bold text-sm sm:text-[15px] transition">
+                        📋 Savollar tahlili
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question-by-Question Review Section -->
+            <div id="review-section" class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <h3 class="text-base font-bold text-gray-900">Barcha savollar tahlili</h3>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="filter-btn-all" onclick="setReviewFilter('all')"
+                                class="px-3 py-1 rounded-full text-xs font-bold bg-[#1F6E61] text-white transition">
+                            Barchasi
+                        </button>
+                        <button type="button" id="filter-btn-wrong" onclick="setReviewFilter('wrong')"
+                                class="px-3 py-1 rounded-full text-xs font-bold bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 transition">
+                            Faqat xatolar
+                        </button>
+                    </div>
+                </div>
+                <div id="review-list" class="space-y-3">
+                    <!-- Review cards injected by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FIXED BOTTOM ACTION BAR FOR QUIZ ==================== -->
+    <footer id="quiz-footer" class="hidden fixed bottom-0 inset-x-0 z-30 bg-[#F2F5F4]/95 backdrop-blur-md border-t border-gray-200/80">
+        <div class="max-w-2xl mx-auto px-3.5 sm:px-5 py-3 flex items-center gap-3">
+            <!-- Left Button: ✕ Yakunlash -->
+            <button type="button" onclick="openFinishModal()"
+                    class="flex-1 py-3.5 px-4 rounded-[14px] bg-white hover:bg-gray-50 active:scale-[0.98] text-[#1A202C] border border-[#DCE3E1] shadow-xs font-bold text-[15px] flex items-center justify-center gap-2 transition">
+                <span class="text-base leading-none font-normal">✕</span>
+                <span>Yakunlash</span>
+            </button>
+
+            <!-- Right Button: Keyingi savol -> -->
+            <button type="button" id="btn-next-question" onclick="handleNextQuestion()"
+                    class="flex-1 py-3.5 px-4 rounded-[14px] bg-[#1F6E61] hover:bg-[#18584D] active:scale-[0.98] text-white shadow-sm font-bold text-[15px] flex items-center justify-center gap-2 transition">
+                <span id="btn-next-text">Keyingi savol</span>
+                <span class="text-base leading-none">→</span>
+            </button>
+        </div>
+    </footer>
+
+    <!-- ==================== SETTINGS MODAL / DRAWER ==================== -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 fade-in">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3.5">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">⚙️</span>
+                    <h3 class="text-lg font-extrabold text-gray-900">Sozlamalar</h3>
+                </div>
+                <button type="button" onclick="closeSettings()"
+                        class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Mode Selector: Mashq rejimi (∞ Cheksiz) vs Imtihon rejimi -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
+                    Test rejimi
+                </label>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="mode-option-practice" onclick="selectModalMode('practice')"
+                            class="p-3 rounded-2xl border-2 border-[#1F6E61] bg-[#E8F3F1] text-left transition">
+                        <div class="text-sm font-bold text-[#1F6E61]">∞ Mashq rejimi</div>
+                        <div class="text-[11px] text-[#18584D] mt-0.5">Darhol to‘g‘ri/xato ko‘rinadi</div>
+                    </button>
+                    <button type="button" id="mode-option-exam" onclick="selectModalMode('exam')"
+                            class="p-3 rounded-2xl border-2 border-gray-200 bg-white text-left transition">
+                        <div class="text-sm font-bold text-gray-900">📝 Imtihon rejimi</div>
+                        <div class="text-[11px] text-gray-500 mt-0.5">Yakunda ball va to‘liq tahlil</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question Count Selector -->
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 mb-2">
+                    Savollar soni
+                </label>
+                <div class="grid grid-cols-4 gap-2" id="modal-count-pills">
+                    <button type="button" data-qcount="25" onclick="selectModalCount(25)"
+                            class="modal-qcount-btn py-2 rounded-xl text-xs font-bold border border-gray-200 text-gray-700 hover:bg-gray-50">
+                        25 ta
+                    </button>
+                    <button type="button" data-qcount="50" onclick="selectModalCount(50)"
+                            class="modal-qcount-btn py-2 rounded-xl text-xs font-bold border border-gray-200 text-gray-700 hover:bg-gray-50">
+                        50 ta
+                    </button>
+                    <button type="button" data-qcount="100" onclick="selectModalCount(100)"
+                            class="modal-qcount-btn py-2 rounded-xl text-xs font-bold border border-gray-200 text-gray-700 hover:bg-gray-50">
+                        100 ta
+                    </button>
+                    <button type="button" data-qcount="all" onclick="selectModalCount('all')"
+                            class="modal-qcount-btn py-2 rounded-xl text-xs font-bold bg-[#1F6E61] text-white border border-[#1F6E61]">
+                        Barchasi (201)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Shuffle Toggles -->
+            <div class="space-y-3 pt-1">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-sm font-bold text-gray-900">Savollarni aralashtirish</div>
+                        <div class="text-xs text-gray-500">Har safar yangi tasodifiy tartib</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="modal-shuffle-questions" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1F6E61]"></div>
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-sm font-bold text-gray-900">Variantlarni aralashtirish</div>
+                        <div class="text-xs text-gray-500">A, B, C, D javoblarini aralashtirish</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="modal-shuffle-options" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-gray-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#1F6E61]"></div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Save & Start New Shuffled Test -->
+            <div class="pt-2">
+                <button type="button" onclick="saveSettingsAndStart()"
+                        class="w-full py-3.5 rounded-[14px] bg-[#1F6E61] hover:bg-[#18584D] text-white font-bold text-sm shadow-sm transition">
+                    Saqlash va testni boshlash
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FINISH CONFIRMATION MODAL (No browser confirm()) ==================== -->
+    <div id="finish-modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center space-y-4 fade-in">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl">
+                ⚠️
+            </div>
+            <div>
+                <h3 class="text-lg font-extrabold text-gray-900">Testni yakunlaysizmi?</h3>
+                <p id="finish-modal-summary" class="text-xs sm:text-sm text-gray-500 mt-1">
+                    Belgilangan javoblar asosida yakuniy natija va tahlil ko‘rsatiladi.
+                </p>
+            </div>
+            <div class="flex items-center gap-2.5 pt-1">
+                <button type="button" onclick="closeFinishModal()"
+                        class="flex-1 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm transition">
+                    Davom etish
+                </button>
+                <button type="button" onclick="completeQuizAndShowResults()"
+                        class="flex-1 py-3 rounded-xl bg-[#1F6E61] hover:bg-[#18584D] text-white font-bold text-sm transition">
+                    Yakunlash
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-gray-900/95 text-white px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium shadow-lg">
+    </div>
+
+    <script>
+        /**
+         * ALL 201 QUESTIONS & ANSWERS FROM 'test 2-KURS_2.docx'
+         * For each item, options[0] is the verified correct answer (+), and options[1..3] are the distractors (-).
+         * During test creation, options are shuffled via Fisher-Yates and the new correct index is recorded.
+         */
+        const RAW_QUESTIONS_201 = [
+            {
+                q: "BSSTning Yevropa hududiy Byurosi ma’lumotiga ko‘ra, qanday infeksiya shifoxonadagi infeksiya deb ataladi?",
+                options: [
+                    "Bemor shifoxonaga yotgach yoki shifokorga murojaat etganidan keyin aniqlangan yoki shu muassasada ishlayotgan davrida kelib chiqqan infeksiya",
+                    "Bemor shifoxonaga yotishidan oldin yuqtirgan infeksiya",
+                    "Faqat ambulatoriya sharoitida paydo bo‘ladigan infeksiya",
+                    "Faqat tibbiyot xodimlari orasida uchraydigan yuqumli kasallik"
+                ]
+            },
+            {
+                q: "BSST ma’lumotiga ko‘ra, kasalxonadagi infeksiya tarqalish hollari oxirgi necha yil ichida birmuncha ko‘proq kuzatilmoqda?",
+                options: [
+                    "10 yil ichida",
+                    "5 yil ichida",
+                    "7 yil ichida",
+                    "15 yil ichida"
+                ]
+            },
+            {
+                q: "Infeksiya nazorati bilan shug‘ullanuvchi mutaxassislar tomonidan biologik suyuqliklar bilan ishlashda nimalar ishlab chiqilgan?",
+                options: [
+                    "Umumiy ehtiyot choralari",
+                    "Maxsus davolash protokollari",
+                    "Majburiy emlash jadvali",
+                    "Karantin rejimining bekor qilinishi"
+                ]
+            },
+            {
+                q: "Quyidagilardan qaysi biri matnda keltirilgan kasalxonadagi infeksiyaning tarqalishiga sabab bo‘ladigan omillar sirasiga kirmaydi?",
+                options: [
+                    "Barcha bemorlarni faqat bir kishilik palatalarga joylashtirish",
+                    "Teshib, shikastlab o‘tkaziladigan yangi tashxisot va davolovchi muolajalarni qo‘llash",
+                    "Immunitetni susaytiruvchi dori vositalarini qo‘llash",
+                    "Mikroorganizmlarning chidamli shtammlari paydo bo‘lishiga sabab bo‘luvchi antibiotiklarni qo‘llash"
+                ]
+            },
+            {
+                q: "Zararsizlantiruvchi vositalarning zaxirasi qanday sharoitda saqlanadi?",
+                options: [
+                    "Umumiy foydalaniladiganidan alohida, quruq va salqin, qorong‘i joyda qopqoqli idishlarda",
+                    "Umumiy foydalaniladigan vositalar bilan bir javonda, yorug‘ va iliq joyda",
+                    "Faqat ochiq havoda, shaffof idishlarda",
+                    "Dori-darmonlar bilan birga, qulflanmagan holda"
+                ]
+            },
+            {
+                q: "Zararsizlantiruvchi eritma tayyorlashda qanday himoya vositalari qo‘llaniladi?",
+                options: [
+                    "Qo‘lga rezina qo‘lqop, yuzga niqob yoki universal respirator (RU-60), fartuk kiyiladi",
+                    "Faqat xalat va bosh kiyim",
+                    "Faqat himoya ko‘zoynagi",
+                    "Hech qanday maxsus vosita talab etilmaydi"
+                ]
+            },
+            {
+                q: "Zararsizlantiruvchi moddalar ko‘zga tushganda nima qilish lozim?",
+                options: [
+                    "Tezda oqar suv bilan bir necha daqiqa davomida yuvish, albutsit tomizish, oftalmologga murojaat qilish",
+                    "Ko‘zni ishqalash va yopib qo‘yish",
+                    "Faqat quruq salfetka bilan artish",
+                    "Ko‘zga tuzli eritma quyish"
+                ]
+            },
+            {
+                q: "Himoyalanmagan teriga zararsizlantiruvchi vosita tekkanda birinchi navbatda nima qilinadi?",
+                options: [
+                    "Zararlangan joy oqar suvda yuviladi",
+                    "Spirt bilan artiladi",
+                    "Yog‘li malham surtiladi",
+                    "Bog‘lam qo‘yiladi"
+                ]
+            },
+            {
+                q: "Huqna turlariga qaysilar kiradi?",
+                options: [
+                    "Tozalovchi, sifonli, oziqli, dorili, tomchili, moyli",
+                    "Tozalovchi va oziqli",
+                    "Dorili va moyli oziqli",
+                    "Sifonli va tomchili gipertonik"
+                ]
+            },
+            {
+                q: "Quyidagilardan qaysi biri tozalovchi huqna qo‘llash ko‘rsatmalariga kirmaydi?",
+                options: [
+                    "O‘tkir appenditsit va qorin bo‘shlig‘i a’zolarining o‘tkir yallig‘lanishi",
+                    "Ich kelmay qolishi",
+                    "Operatsiyalarga, yo‘g‘on ichakni endoskopiya qilish va rentgenologik tekshirishlarga tayyorlash",
+                    "Zaharlanish va intoksikatsiyalar"
+                ]
+            },
+            {
+                q: "Quyidagilardan qaysi biri tozalovchi huqna qo‘llash ko‘rsatmalariga kirmaydi?",
+                options: [
+                    "O‘tkir appenditsit va qorin bo‘shlig‘i a’zolarining o‘tkir yallig‘lanishi",
+                    "Ich kelmay qolishi",
+                    "Operatsiyalarga, yo‘g‘on ichakni endoskopiya qilish va rentgenologik tekshirishlarga tayyorlash",
+                    "Zaharlanish va intoksikatsiyalar"
+                ]
+            },
+            {
+                q: "Tozalovchi huqnada Esmarx krujkasiga qanday suyuqlik va qancha miqdorda quyiladi?",
+                options: [
+                    "Xona haroratiga ega bo‘lgan oddiy suv yoki romashkadan tayyorlangan qaynatma, 1,5 litr",
+                    "Issiq (50°C) qaynatma, 0,5 litr",
+                    "Sovuq suv, 3 litr",
+                    "Fiziologik eritma, 1 litr"
+                ]
+            },
+            {
+                q: "Bemorlarda ich kelishi to‘xtab qolishi nima deb ataladi?",
+                options: [
+                    "Qabziyat",
+                    "Meteorizm",
+                    "Dispepsiya",
+                    "Reflyuks"
+                ]
+            },
+            {
+                q: "To‘g‘ri ichakka yel haydovchi naycha kiritish uchun quyidagi ashyolardan qaysilari kerak bo‘ladi?",
+                options: [
+                    "Yel haydovchi naycha, sudno (tuvak), kleyonka, vazelin, salfetka",
+                    "Esmarx krujkasi, voronka, ko‘za, paqir, uchlik",
+                    "Faqat rezina naycha va spirt",
+                    "Shtativ, termometr, kateter va shpris"
+                ]
+            },
+            {
+                q: "Sifonli huqna o‘tkazish uchun kerakli ashyolar qatoriga qaysilar kiradi?",
+                options: [
+                    "Rezina naycha, voronka, ko‘za, uchlik, paqir, iliq suv",
+                    "Faqat shprits va qisqich",
+                    "Yel haydovchi naycha, tuvak va salfetka",
+                    "Faqat vazelin va doka"
+                ]
+            },
+            {
+                q: "Bemorning kasalligidan kelib chiqqan holda ma’lum ovqat parhezini kim tayinlaydi?",
+                options: [
+                    "Shifokor",
+                    "Bo‘lim hamshirasi",
+                    "Parhez hamshirasi",
+                    "Bemorning o‘zi"
+                ]
+            },
+            {
+                q: "Ovqatlantirish bemorlarning holatiga qarab necha xil bo‘ladi?",
+                options: [
+                    "Uch xil: faol, sust va sun’iy",
+                    "Ikki xil: tabiiy va sun’iy",
+                    "To‘rt xil: tabiiy, zondli, parenteral va parhezli",
+                    "Besh xil"
+                ]
+            },
+            {
+                q: "Agar bemor boshqa kishilarning yordamisiz o‘zi ovqatlana oladigan bo‘lsa, u qanday ovqatlanish turiga kiradi?",
+                options: [
+                    "Faol",
+                    "Sust",
+                    "Sun’iy",
+                    "Aralash"
+                ]
+            },
+            {
+                q: "Og‘ir yotgan bemorlar quvvatsizlanib qolganda yoki operatsiyadan so‘ng mustaqil ovqatlana olmaydigan hollarda ularni ovqatlantirish odatdagi asboblar bilan yetarli bo‘lmaydi. Bu qanday ovqatlanish deyiladi?",
+                options: [
+                    "Sun’iy ovqatlanish",
+                    "Faol ovqatlanish",
+                    "Sust ovqatlanish",
+                    "Parhezli ovqatlanish"
+                ]
+            },
+            {
+                q: "Sun’iy ovqatlantirish turlarini ko‘rsating",
+                options: [
+                    "4",
+                    "3",
+                    "5",
+                    "2"
+                ]
+            },
+            {
+                q: "Katta yoshdagi sog‘lom odamda tinch holatda tomir urishi (puls) va nafas olish soni me’yorda qancha bo‘ladi?",
+                options: [
+                    "Puls 60–80 ta/daq, nafas olish 16–20 ta/daq",
+                    "Puls 40–50 ta/daq, nafas olish 8–10 ta/daq",
+                    "Puls 95–110 ta/daq, nafas olish 26–30 ta/daq",
+                    "Puls 110–120 ta/daq, nafas olish 32–36 ta/daq"
+                ]
+            },
+            {
+                q: "Arterial qon bosimini o‘lchashda manjetka yelkaning qaysi qismiga taqiladi?",
+                options: [
+                    "Tirsak chuqurchasidan 2–3 sm yuqoriga, yurak sathida",
+                    "Tirsak bo‘g‘imining ustiga",
+                    "Bilak-kaft bo‘g‘imi sohasiga",
+                    "Yelka bo‘g‘imining eng yuqori qismiga"
+                ]
+            },
+            {
+                q: "Isitmaning birinchi davrida (tana harorati ko‘tarilish davrida) bemorga qanday hamshiralik parvarishi ko‘rsatiladi?",
+                options: [
+                    "Bemorni issiq o‘rash, oyoqlariga iliq grelka qo‘yish va issiq choy ichirish",
+                    "Bemorning ustini ochib, peshonasiga muzli xaltacha qo‘yiladi",
+                    "Bemorning badanini spirtli eritma bilan artish",
+                    "Sovuq vanna qabul qilishni tavsiya etish"
+                ]
+            },
+            {
+                q: "Isitmaning uchinchi davrida (harorat keskin — krizis tarzida tushganda) hamshira qaysi asoratning oldini olishi kerak?",
+                options: [
+                    "O‘tkir tomir yetishmovchiligi (kollaps) rivojlanishining",
+                    "Gipertonik krizning",
+                    "Tana haroratining qayta 41 °C ga ko‘tarilishining",
+                    "Bo‘g‘imlar shishishining"
+                ]
+            },
+            {
+                q: "Teri qoplamlarini ko‘zdan kechirishda “turgor” deganda nima tushuniladi?",
+                options: [
+                    "Terining elastikligi va taranglik darajasi",
+                    "Terining rangi va pigmentatsiyasi",
+                    "Teridagi toshmalarning o‘lchami",
+                    "Ter bezlarining ajratish faoliyati"
+                ]
+            },
+            {
+                q: "Tayanch-harakat (skelet) va limfa tizimini baholashda hamshira nimaga e’tibor qaratadi?",
+                options: [
+                    "Bo‘g‘imlar shakli, harakat hajmi, mushak kuchi hamda periferik limfa tugunlarining o‘lchami va og‘riqliligiga",
+                    "Faqat bemorning bo‘y uzunligiga",
+                    "Faqat tirnoq plastinkasining rangiga",
+                    "Tish emalining holatiga"
+                ]
+            },
+            {
+                q: "Profilaktik emlashning asosiy maqsadi nima?",
+                options: [
+                    "Yuqumli kasalliklarning oldini olish",
+                    "Bolaning vaznini oshirish",
+                    "Ishtahani yaxshilash",
+                    "Uyquni yaxshilash"
+                ]
+            },
+            {
+                q: "Patronaj hamshirasining emlashdagi asosiy vazifasi qaysi?",
+                options: [
+                    "Bolalarni hisobga olish va emlashga chaqirish",
+                    "Jarrohlik amaliyotini bajarish",
+                    "Mustaqil tashxis qo‘yish",
+                    "Dori vositalarini tayyorlash"
+                ]
+            },
+            {
+                q: "Yangi tug‘ilgan chaqaloqqa gepatit B ga qarshi vaksina qachon qilinadi?",
+                options: [
+                    "1-sutkada",
+                    "1 oyligida",
+                    "6 oyligida",
+                    "1 yoshida"
+                ]
+            },
+            {
+                q: "BSJ (BCG) vaksinasi qaysi kasallikka qarshi qo‘llaniladi?",
+                options: [
+                    "Sil",
+                    "Gepatit B",
+                    "Qizamiq",
+                    "Poliomiyelit"
+                ]
+            },
+            {
+                q: "Penta vaksinasi nechta asosiy infeksiyaga qarshi himoya hosil qiladi?",
+                options: [
+                    "5 ta",
+                    "2 ta",
+                    "3 ta",
+                    "7 ta"
+                ]
+            },
+            {
+                q: "KPK vaksinasi qaysi kasalliklarga qarshi qo‘llaniladi?",
+                options: [
+                    "Qizamiq, parotit, qizilcha",
+                    "Sil, gepatit, poliomiyelit",
+                    "Ko‘kyo‘tal, qoqshol, difteriya",
+                    "Gripp, pnevmoniya, bronxit"
+                ]
+            },
+            {
+                q: "OPV vaksinasi qanday usulda yuboriladi?",
+                options: [
+                    "Og‘iz orqali",
+                    "Mushak orasiga",
+                    "Teri ostiga",
+                    "Vena ichiga"
+                ]
+            },
+            {
+                q: "Emlashdan oldin bola nima qilinishi kerak?",
+                options: [
+                    "Shifokor ko‘rigidan o‘tishi",
+                    "Faqat vazni o‘lchanishi",
+                    "Antibiotik qabul qilishi",
+                    "Och qoldirilishi"
+                ]
+            },
+            {
+                q: "Emlashdan keyin bolani kuzatishdan asosiy maqsad nima?",
+                options: [
+                    "Nojo‘ya reaksiyalarni aniqlash",
+                    "Bo‘yini o‘lchash",
+                    "Ishtahasini tekshirish",
+                    "Uyqusini yaxshilash"
+                ]
+            },
+            {
+                q: "Vaksinalar haqidagi ma’lumotlar qayerga qayd etiladi?",
+                options: [
+                    "Emlash hujjatlari va tibbiy kartaga",
+                    "Faqat ota-onaning daftariga",
+                    "Faqat maktab jurnaliga",
+                    "Hech qayerga yozilmaydi"
+                ]
+            },
+            {
+                q: "O‘zbekistonda bolaga rotavirusga qarshi vaksina qachondan beriladi?",
+                options: [
+                    "2 oyligida",
+                    "Tug‘ilganda",
+                    "6 oyligida",
+                    "1 yoshida"
+                ]
+            },
+            {
+                q: "Poliomiyelitga qarshi OPV vaksinasi qanday yo‘l bilan beriladi?",
+                options: [
+                    "Og‘iz orqali",
+                    "Burun orqali",
+                    "Mushak orasiga",
+                    "Teri ichiga"
+                ]
+            },
+            {
+                q: "12 oylik bolaga qaysi vaksinalar beriladi?",
+                options: [
+                    "KPK-1 va pnevmokokk-3",
+                    "BSJ va gepatit B",
+                    "AKDS-1 va OPV-1",
+                    "Faqat rotavirus"
+                ]
+            },
+            {
+                q: "16 oylikda qaysi emlashlar o‘tkaziladi?",
+                options: [
+                    "AKDS-4 va OPV-4",
+                    "BSJ va KPK",
+                    "Penta-1 va Rota-1",
+                    "VGB-1 va BSJ"
+                ]
+            },
+            {
+                q: "9 oylikda qaysi vaksina poliomiyelitga qarshi beriladi?",
+                options: [
+                    "IPV-2",
+                    "KPK",
+                    "BSJ",
+                    "Penta-1"
+                ]
+            },
+            {
+                q: "Odam papilloma virusiga (VPCH) qarshi vaksina qaysi yoshda beriladi?",
+                options: [
+                    "9 yoshda",
+                    "2 oylikda",
+                    "1 yoshda",
+                    "16 yoshda"
+                ]
+            },
+            {
+                q: "Emlashdan keyin bolaning tana harorati biroz ko‘tarilsa, bu nimani anglatishi mumkin?",
+                options: [
+                    "Oddiy emlash reaksiyasini",
+                    "Har doim og‘ir asoratni",
+                    "Sil kasalligini",
+                    "Qandli diabetni"
+                ]
+            },
+            {
+                q: "Emlashdan keyin bolada nafas qisishi va yuz shishi kuzatilsa, nima qilish kerak?",
+                options: [
+                    "Shoshilinch tibbiy yordam chaqirish",
+                    "Uyda kutish",
+                    "Bolani uxlatish",
+                    "Ko‘proq ovqat berish"
+                ]
+            },
+            {
+                q: "Emlashga vaqtinchalik tibbiy cheklov mavjudligini kim aniqlaydi?",
+                options: [
+                    "Shifokor",
+                    "Ota-ona",
+                    "Patronaj hamshirasi mustaqil ravishda",
+                    "Qo‘shnilar"
+                ]
+            },
+            {
+                q: "Emlashga kelmagan bolalar bilan patronaj hamshirasi nima qilishi kerak?",
+                options: [
+                    "Sababini aniqlab, qayta emlashga taklif qilishi",
+                    "Ularni ro‘yxatdan chiqarishi",
+                    "Emlashni butunlay bekor qilishi",
+                    "Hech qanday chora ko‘rmasligi"
+                ]
+            },
+            {
+                q: "Bola uchun xavfsiz uy muhiti qanday bo‘lishi kerak?",
+                options: [
+                    "Toza, xavfsiz va yaxshi shamollatilgan",
+                    "Nam va sovuq",
+                    "Dori vositalari ochiq turgan",
+                    "Elektr simlari ochiq yotgan"
+                ]
+            },
+            {
+                q: "Patronaj hamshirasining uyga tashrifdan asosiy maqsadi nima?",
+                options: [
+                    "Bola salomatligi va uy sharoitini baholash",
+                    "Faqat hujjat to‘ldirish",
+                    "Uy jihozlarini almashtirish",
+                    "Ota-onani jazolash"
+                ]
+            },
+            {
+                q: "Bolani kuyishdan himoya qilish uchun nima qilish kerak?",
+                options: [
+                    "Issiq suyuqliklarni bola yetmaydigan joyda saqlash",
+                    "Issiq choynakni stol chetiga qo‘yish",
+                    "Gugurtni bola qo‘li yetadigan joyda saqlash",
+                    "Elektr jihozlarini yoqilgan holda qoldirish"
+                ]
+            },
+            {
+                q: "Bolada zaharlanishning oldini olish uchun dorilar qayerda saqlanishi kerak?",
+                options: [
+                    "Bola yetmaydigan, qulflanadigan joyda",
+                    "Ochiq javonda",
+                    "O‘yinchoqlar yonida",
+                    "Ovqat idishlari ichida"
+                ]
+            },
+            {
+                q: "Bolaning yiqilishining oldini olish uchun qaysi chora to‘g‘ri?",
+                options: [
+                    "Deraza va zinapoyalarga himoya moslamalari o‘rnatish",
+                    "Bolani qarovsiz qoldirish",
+                    "Bolani baland joyga yotqizish",
+                    "Polni sirpanchiq saqlash"
+                ]
+            },
+            {
+                q: "Bolalar o‘yinchoqlari qanday bo‘lishi kerak?",
+                options: [
+                    "Yoshiga mos, xavfsiz va zaharsiz",
+                    "Mayda va oson yutiladigan",
+                    "O‘tkir qirrali",
+                    "Singan va shikastlangan"
+                ]
+            },
+            {
+                q: "Bolani cho‘kishdan himoya qilishning eng muhim qoidasi qaysi?",
+                options: [
+                    "Suv yonida yolg‘iz qoldirmaslik",
+                    "Suvda uzoq vaqt o‘ynatish",
+                    "Vannada qarovsiz qoldirish",
+                    "Suv idishlarini ochiq qoldirish"
+                ]
+            },
+            {
+                q: "Bolalar jarohatlarining oldini olishda ota-onaning asosiy vazifasi nima?",
+                options: [
+                    "Xavfsiz muhit yaratish va nazorat qilish",
+                    "Bolani doimo yolg‘iz qoldirish",
+                    "Faqat kasallanganda e’tibor berish",
+                    "Jarohatlarni e’tiborsiz qoldirish"
+                ]
+            },
+            {
+                q: "Bolalarda to‘satdan o‘lim sindromi (SIDS) nima?",
+                options: [
+                    "Bir yoshgacha bo‘lgan bolada sababi to‘liq aniqlanmaydigan to‘satdan o‘lim",
+                    "Bolaning tug‘ma yurak nuqsoni",
+                    "Yuqumli kasallik",
+                    "Ovqat hazm qilish buzilishi"
+                ]
+            },
+            {
+                q: "SIDS xavfini kamaytirish uchun chaqaloq qanday holatda uxlatilishi kerak?",
+                options: [
+                    "Chalqancha",
+                    "Qorni bilan",
+                    "Yonboshlab",
+                    "O‘tirgan holatda"
+                ]
+            },
+            {
+                q: "Chaqaloq uxlaydigan joy qanday bo‘lishi kerak?",
+                options: [
+                    "Qattiqroq, tekis va xavfsiz yuzali",
+                    "Yumshoq yostiqlar bilan to‘ldirilgan",
+                    "Ko‘p ko‘rpa bilan qoplangan",
+                    "Yumshoq divan"
+                ]
+            },
+            {
+                q: "SIDS xavfini oshiruvchi omil qaysi?",
+                options: [
+                    "Tamaki tutuniga ta’sirlanish",
+                    "Chalqancha uxlash",
+                    "Ona suti bilan oziqlantirish",
+                    "Xavfsiz uyqu muhiti"
+                ]
+            },
+            {
+                q: "Bola hushsiz, ammo normal nafas olayotgan bo‘lsa, birinchi navbatda nima qilish kerak?",
+                options: [
+                    "Nafas yo‘lini kuzatish va tez yordam chaqirish",
+                    "Suv ichirish",
+                    "Ovqatlantirish",
+                    "Bolani yolg‘iz qoldirish"
+                ]
+            },
+            {
+                q: "Bola nafas olmayotgan va javob bermayotgan bo‘lsa, nima qilish kerak?",
+                options: [
+                    "Tez yordam chaqirib, yurak-o‘pka reanimatsiyasini boshlash",
+                    "Kutish",
+                    "Suv sepish",
+                    "Ovqat berish"
+                ]
+            },
+            {
+                q: "Yurak-o‘pka reanimatsiyasining asosiy maqsadi nima?",
+                options: [
+                    "Qon aylanishi va nafas olishni vaqtincha ta’minlash",
+                    "Tana haroratini tushirish",
+                    "Ishtahani oshirish",
+                    "Og‘riqni kamaytirish"
+                ]
+            },
+            {
+                q: "Bolada kuchli qon ketish kuzatilsa, birinchi yordam qanday ko‘rsatiladi?",
+                options: [
+                    "Jarohat ustiga toza material bilan bevosita bosim berish",
+                    "Jarohatni ishqalash",
+                    "Bolani yugurtirish",
+                    "Jarohatni ochiq qoldirish"
+                ]
+            },
+            {
+                q: "Bola kuyib qolsa, birinchi yordamda nima qilish kerak?",
+                options: [
+                    "Kuygan joyni salqin oqar suvda taxminan 20 daqiqa sovitish",
+                    "Kuygan joyga muz qo‘yish",
+                    "Yog‘ surtish",
+                    "Tish pastasi surtish"
+                ]
+            },
+            {
+                q: "Bolada tutqanoq kuzatilganda nima qilish kerak?",
+                options: [
+                    "Atrofdagi xavfli buyumlarni olib, boshini himoya qilish",
+                    "Og‘ziga qoshiq solish",
+                    "Qo‘l-oyoqlarini kuch bilan ushlab turish",
+                    "Suv ichirish"
+                ]
+            },
+            {
+                q: "Bolaning umumiy holatini baholashda qaysi ko‘rsatkichlar muhim?",
+                options: [
+                    "Hushi, nafas olishi, pulsi va teri rangi",
+                    "Faqat bo‘yi",
+                    "Faqat vazni",
+                    "Faqat ishtahasi"
+                ]
+            },
+            {
+                q: "Birinchi yordam ko‘rsatishda eng muhim tamoyil qaysi?",
+                options: [
+                    "Xavfsizlikni ta’minlash, holatni baholash va tez yordam chaqirish",
+                    "Vaqtni yo‘qotish",
+                    "Shifokorsiz kuchli dori berish",
+                    "Bemorni qarovsiz qoldirish"
+                ]
+            },
+            {
+                q: "Dermatovenerologiya fani nimani o‘rganadi?",
+                options: [
+                    "Teri, soch, tirnoq va jinsiy yo‘l bilan yuqadigan kasalliklarni",
+                    "Yurak kasalliklarini",
+                    "Faqat suyak kasalliklarini",
+                    "Ko‘z kasalliklarini"
+                ]
+            },
+            {
+                q: "Teri-tanosil kasalliklari dispanserining asosiy vazifasi qaysi?",
+                options: [
+                    "Teri va tanosil kasalliklarini aniqlash, davolash va profilaktika qilish",
+                    "Faqat kosmetik muolaja o‘tkazish",
+                    "Faqat jarrohlik amaliyoti bajarish",
+                    "Faqat emlash o‘tkazish"
+                ]
+            },
+            {
+                q: "Dispanserda bemor ma’lumotlarining maxfiyligini saqlash nima uchun muhim?",
+                options: [
+                    "Bemor huquqi va tibbiy sirni himoya qilish uchun",
+                    "Navbatni uzaytirish uchun",
+                    "Tashxisni yashirish uchun",
+                    "Hujjatlarni kamaytirish uchun"
+                ]
+            },
+            {
+                q: "Kosmetologiyaning asosiy yo‘nalishi qaysi?",
+                options: [
+                    "Teri va tashqi ko‘rinish parvarishi hamda estetik muolajalar",
+                    "Faqat yuqumli kasalliklarni davolash",
+                    "Ichki a’zolarni tekshirish",
+                    "Suyaklarni davolash"
+                ]
+            },
+            {
+                q: "Dispanser nazoratining muhim tarkibiy qismi qaysi?",
+                options: [
+                    "Bemorlarni kuzatish va davolash natijasini baholash",
+                    "Bemorlarni ro‘yxatsiz qabul qilish",
+                    "Tibbiy hujjatlarni yuritmaslik",
+                    "Profilaktikani o‘tkazmaslik"
+                ]
+            },
+            {
+                q: "Teri kasalligi bilan kelgan bemorni tekshirish nimadan boshlanadi?",
+                options: [
+                    "Anamnez yig‘ish va shikoyatlarni aniqlashdan",
+                    "Darhol antibiotik berishdan",
+                    "Faqat rentgen qilishdan",
+                    "Faqat qon bosimini o‘lchashdan"
+                ]
+            },
+            {
+                q: "Teri ko‘rigida qaysi belgilar baholanadi?",
+                options: [
+                    "Toshma turi, rangi, joylashuvi va tarqalishi",
+                    "Faqat bemorning bo‘yi",
+                    "Faqat ko‘rish o‘tkirligi",
+                    "Faqat yurak urishi"
+                ]
+            },
+            {
+                q: "Birlamchi morfologik elementga qaysi biri kiradi?",
+                options: [
+                    "Dog‘",
+                    "Chandiq",
+                    "Yoriq",
+                    "Qipiqlanish"
+                ]
+            },
+            {
+                q: "Qo‘tir kasalligining qo‘zg‘atuvchisi nima?",
+                options: [
+                    "Qo‘tir kanasi (Sarcoptes scabiei)",
+                    "Virus",
+                    "Zamburug‘",
+                    "Bakteriya"
+                ]
+            },
+            {
+                q: "Qo‘tirga xos belgi qaysi?",
+                options: [
+                    "Kechasi kuchayadigan qichishish",
+                    "Faqat soch to‘kilishi",
+                    "Og‘riqsiz sariqlik",
+                    "Ko‘rishning pasayishi"
+                ]
+            },
+            {
+                q: "Pedikulyoz nima sababdan kelib chiqadi?",
+                options: [
+                    "Bitlar bilan zararlanish",
+                    "Virus bilan zararlanish",
+                    "Allergiya",
+                    "Quyosh nuri"
+                ]
+            },
+            {
+                q: "Parazitar teri kasalligida anamnez yig‘ishda qaysi savol muhim?",
+                options: [
+                    "Qichishish qachon boshlangan va oilada boshqalarda ham bormi?",
+                    "Sevimli rangi qaysi?",
+                    "Qaysi fan yoqadi?",
+                    "Qaysi sport bilan shug‘ullanadi?"
+                ]
+            },
+            {
+                q: "Allergik dermatit ko‘pincha nima ta’sirida rivojlanadi?",
+                options: [
+                    "Allergen yoki ta’sirlovchi modda bilan kontaktda",
+                    "Suyak sinishida",
+                    "Faqat sovuq suv ichishda",
+                    "Qon guruhining o‘zgarishida"
+                ]
+            },
+            {
+                q: "Allergik kasallikda anamnez yig‘ishda nima aniqlanadi?",
+                options: [
+                    "Yangi kosmetika, dori, oziq-ovqat va kasbiy ta’sirlar",
+                    "Faqat bo‘y uzunligi",
+                    "Faqat qon guruhi",
+                    "Faqat ko‘z rangi"
+                ]
+            },
+            {
+                q: "Atopik dermatitga xos belgi qaysi?",
+                options: [
+                    "Qichishish va qaytalanuvchi ekzema o‘choqlari",
+                    "Suyak og‘rig‘i",
+                    "Quloqdan qon ketishi",
+                    "Ko‘rishning birdan yo‘qolishi"
+                ]
+            },
+            {
+                q: "Allergik teri kasalligida allergenni aniqlash uchun qaysi tekshiruv qo‘llanishi mumkin?",
+                options: [
+                    "Patch-test (yamoq sinamasi)",
+                    "EKG",
+                    "Spirometriya har doim",
+                    "Audiometriya"
+                ]
+            },
+            {
+                q: "IgE qisqartmasi nimani anglatadi?",
+                options: [
+                    "Immunoglobulin E",
+                    "Insulin gormoni",
+                    "Eritrotsit guruhi",
+                    "Interferon turi"
+                ]
+            },
+            {
+                q: "Nam bog‘lam qaysi holatda qo‘llanishi mumkin?",
+                options: [
+                    "O‘tkir, namlanib turgan yallig‘langan o‘choqlarda shifokor ko‘rsatmasi bilan",
+                    "Har qanday quruq terida doimiy",
+                    "Sog‘lom terida profilaktika uchun",
+                    "Faqat tirnoq kasalligida"
+                ]
+            },
+            {
+                q: "Upa (pudra) ko‘proq qanday maqsadda ishlatiladi?",
+                options: [
+                    "Namlikni kamaytirish va terini quritish uchun",
+                    "Terini doim namlash uchun",
+                    "Chuqur yarani tikish uchun",
+                    "Qon bosimini tushirish uchun"
+                ]
+            },
+            {
+                q: "Psoriaz qanday kasallik?",
+                options: [
+                    "Surunkali, immun vositachiligidagi yallig‘lanishli teri kasalligi",
+                    "Faqat bakterial infeksiya",
+                    "O‘tkir ichak infeksiyasi",
+                    "Parazitar kasallik"
+                ]
+            },
+            {
+                q: "Psoriazda ko‘p uchraydigan toshma qanday ko‘rinishda bo‘ladi?",
+                options: [
+                    "Chegarasi aniq, qizil blyashka va kumushsimon tangachalar",
+                    "Faqat suvli pufakchalar",
+                    "Faqat yiringli yara",
+                    "Faqat ko‘karish"
+                ]
+            },
+            {
+                q: "Psoriazda tirnoqlarda qanday o‘zgarish kuzatilishi mumkin?",
+                options: [
+                    "Nuqtasimon chuqurchalar (pitting)",
+                    "Tirnoqning ko‘karishi har doim",
+                    "Tirnoqning butunlay yo‘qolishi",
+                    "O‘zgarish bo‘lmaydi"
+                ]
+            },
+            {
+                q: "Qizil yassi temiratkiga xos klinik belgi qaysi?",
+                options: [
+                    "Binafsha tusli, yassi, ko‘pburchak papulalar",
+                    "Faqat yiringli tugunlar",
+                    "Katta suvli pufaklar har doim",
+                    "Faqat oq dog‘lar"
+                ]
+            },
+            {
+                q: "Qizil yassi temiratkida qaysi belgi uchrashi mumkin?",
+                options: [
+                    "Bilak yuzasida to‘rsimon oq chiziqlar (Wickham to‘ri)",
+                    "Koplik dog‘lari",
+                    "Teri osti qon quyilishi doim",
+                    "Qora nekroz"
+                ]
+            },
+            {
+                q: "Psoriaz va qizil yassi temiratkini farqlashda nima muhim?",
+                options: [
+                    "Toshmaning morfologiyasi va joylashuvi",
+                    "Faqat bemorning yoshi",
+                    "Faqat tana harorati",
+                    "Faqat qon guruhi"
+                ]
+            },
+            {
+                q: "Psoriazda bo‘g‘im og‘rig‘i va shishi kuzatilsa, nimadan shubhalanish kerak?",
+                options: [
+                    "Psoriatik artritdan",
+                    "Qo‘tir kasalligidan",
+                    "Pedikulyozdan",
+                    "Oddiy dermatitdan"
+                ]
+            },
+            {
+                q: "Terining yiringli kasalliklari ko‘pincha qaysi mikroorganizmlar sababli kelib chiqadi?",
+                options: [
+                    "Stafilokokk va streptokokklar",
+                    "Gelmintlar",
+                    "Faqat viruslar",
+                    "Protozoylar"
+                ]
+            },
+            {
+                q: "Follikulit nima?",
+                options: [
+                    "Soch follikulasining yallig‘lanishi",
+                    "Ter bezining o‘smasi",
+                    "Tirnoqning zamburug‘i",
+                    "Teri pigmentining yo‘qolishi"
+                ]
+            },
+            {
+                q: "Furunkul nima?",
+                options: [
+                    "Soch follikulasi va atrof to‘qimaning yiringli-nekrotik yallig‘lanishi",
+                    "Allergik dog‘",
+                    "Virusli pufakcha",
+                    "Teri qurishi"
+                ]
+            },
+            {
+                q: "Karbunkul furunkuldan nimasi bilan farq qiladi?",
+                options: [
+                    "Bir nechta follikul va atrof to‘qimalarni qamrab olgan chuqur yiringli jarayon",
+                    "Faqat yuzaki qipiqlanish",
+                    "Faqat allergik qichishish",
+                    "Faqat pigment o‘zgarishi"
+                ]
+            },
+            {
+                q: "Yiringli teri kasalliklarida birlamchi morfologik elementlardan biri qaysi?",
+                options: [
+                    "Pustula (yiringli pufakcha)",
+                    "Chandiq",
+                    "Qipiqlanish",
+                    "Yoriq"
+                ]
+            },
+            {
+                q: "Bakteriologik tekshiruv uchun material olishdan oldin nima tayyorlanadi?",
+                options: [
+                    "Steril tampon, transport muhiti va belgilangan idish",
+                    "Oddiy ishlatilgan paxta",
+                    "Uy sharoitidagi qoshiq",
+                    "Faqat suv solingan stakan"
+                ]
+            },
+            {
+                q: "Bakteriologik namuna olishda qaysi qoida muhim?",
+                options: [
+                    "Aseptika qoidalariga rioya qilish va namunani to‘g‘ri belgilash",
+                    "Namunani qo‘l bilan ushlash",
+                    "Idishni yorliqsiz yuborish",
+                    "Namunani uzoq vaqt ochiq qoldirish"
+                ]
+            },
+            {
+                q: "Oddiy gerpesni qaysi virus chaqiradi?",
+                options: [
+                    "Herpes simplex virusi",
+                    "Gripp virusi",
+                    "Gepatit B virusi",
+                    "Qizamiq virusi"
+                ]
+            },
+            {
+                q: "Gerpesga xos klinik belgi qaysi?",
+                options: [
+                    "Qizarish fonida guruhlangan mayda pufakchalar",
+                    "Faqat quruq tangachalar",
+                    "Faqat qora komedonlar",
+                    "Faqat yiringli tugunlar"
+                ]
+            },
+            {
+                q: "So‘gal kasalligini ko‘pincha qaysi virus chaqiradi?",
+                options: [
+                    "Odam papilloma virusi (HPV)",
+                    "Herpes simplex virusi",
+                    "Rotavirus",
+                    "Gripp virusi"
+                ]
+            },
+            {
+                q: "Molluskum kontagiozumning qo‘zg‘atuvchisi qaysi?",
+                options: [
+                    "Poksviruslar guruhiga mansub virus",
+                    "Stafilokokk",
+                    "Qo‘tir kanasi",
+                    "Dermatofit zamburug‘i"
+                ]
+            },
+            {
+                q: "Gerpes zoster (belbog‘simon temiratki) qaysi virusning qayta faollashishi bilan yuzaga keladi?",
+                options: [
+                    "Varicella-zoster virusi",
+                    "HPV",
+                    "Adenovirus",
+                    "Rotavirus"
+                ]
+            },
+            {
+                q: "Terining virusli kasalliklarini tashxislashda qaysi usul qo‘llanishi mumkin?",
+                options: [
+                    "Klinik ko‘rik va zaruratda PCR tekshiruvi",
+                    "Faqat siydik tahlili",
+                    "Faqat EKG",
+                    "Faqat qon bosimini o‘lchash"
+                ]
+            },
+            {
+                q: "Virusli teri kasalliklarining oldini olishda qaysi chora muhim?",
+                options: [
+                    "Shaxsiy gigiyena va zararlangan o‘choq bilan bevosita aloqani cheklash",
+                    "Umumiy sochiqdan foydalanish",
+                    "Toshmalarni tirnash",
+                    "Shaxsiy buyumlarni bo‘lishish"
+                ]
+            },
+            {
+                q: "Bemorlarni subyektiv tekshirish usuli qaysi?",
+                options: [
+                    "Bemorning shikoyatlari va anamnezini yig‘ish",
+                    "Bemorni rentgen qilish",
+                    "Qon bosimini o‘lchash",
+                    "EKG tekshiruvi"
+                ]
+            },
+            {
+                q: "Obyektiv tekshirish usuliga qaysi biri kiradi?",
+                options: [
+                    "Palpatsiya, perkussiya va auskultatsiya",
+                    "Bemorning shikoyatini tinglash",
+                    "Kasallik tarixini yig‘ish",
+                    "Irsiy anamnezni aniqlash"
+                ]
+            },
+            {
+                q: "EKG tekshiruvi nimani aniqlash uchun qo‘llaniladi?",
+                options: [
+                    "Yurakning elektr faoliyatini",
+                    "O‘pka hajmini",
+                    "Buyrak faoliyatini",
+                    "Jigar hajmini"
+                ]
+            },
+            {
+                q: "Xolter EKG tekshiruvi qanday amalga oshiriladi?",
+                options: [
+                    "Yurak faoliyatini 24–48 soat davomida qayd etish orqali",
+                    "Faqat 1 daqiqa davomida",
+                    "Faqat jismoniy mashq vaqtida",
+                    "Faqat uyqu vaqtida"
+                ]
+            },
+            {
+                q: "Veloergometriya tekshiruvi nimani baholaydi?",
+                options: [
+                    "Jismoniy zo‘riqishda yurak faoliyatini",
+                    "Buyrak faoliyatini",
+                    "Jigar faoliyatini",
+                    "O‘pka rentgen tasvirini"
+                ]
+            },
+            {
+                q: "Pulsoksimetriya yordamida nima aniqlanadi?",
+                options: [
+                    "Qondagi kislorod bilan to‘yinganlik darajasi",
+                    "Qonning glyukoza miqdori",
+                    "Qondagi gemoglobin turi",
+                    "Qonning ivish vaqti"
+                ]
+            },
+            {
+                q: "Spirometriya tekshiruvi nimani aniqlaydi?",
+                options: [
+                    "Tashqi nafas olish funksiyasini",
+                    "Yurak qisqarishini",
+                    "Buyrak filtratsiyasini",
+                    "Qon bosimini"
+                ]
+            },
+            {
+                q: "Fibroskanerlash tekshiruvi qaysi a’zoni baholashda qo‘llaniladi?",
+                options: [
+                    "Jigarni",
+                    "Yurakni",
+                    "O‘pkani",
+                    "Buyrakni"
+                ]
+            },
+            {
+                q: "Nechiporenko sinamasi uchun qaysi siydik olinadi?",
+                options: [
+                    "Ertalabki siydikning o‘rta qismi",
+                    "Bir sutkalik siydik",
+                    "Kechki siydik",
+                    "Birinchi tomchi siydik"
+                ]
+            },
+            {
+                q: "Zimnitskiy sinamasi nimani baholaydi?",
+                options: [
+                    "Buyrakning konsentratsion va suyultirish qobiliyatini",
+                    "Qondagi gemoglobinni",
+                    "Yurak faoliyatini",
+                    "Jigar fermentlarini"
+                ]
+            },
+            {
+                q: "Yashirin qonni aniqlash uchun qaysi biologik material olinadi?",
+                options: [
+                    "Najas",
+                    "Siydik",
+                    "Balg‘am",
+                    "So‘lak"
+                ]
+            },
+            {
+                q: "Balg‘amni bakteriologik tekshirishdan maqsad nima?",
+                options: [
+                    "Kasallik qo‘zg‘atuvchi mikroorganizmlarni aniqlash",
+                    "Qon bosimini aniqlash",
+                    "Yurak urishini aniqlash",
+                    "Qondagi qand miqdorini aniqlash"
+                ]
+            },
+            {
+                q: "Bronxit kasalligi nima?",
+                options: [
+                    "Bronxlar shilliq qavatining yallig‘lanishi",
+                    "Buyrak yallig‘lanishi",
+                    "Yurak mushagining yallig‘lanishi",
+                    "Jigar yallig‘lanishi"
+                ]
+            },
+            {
+                q: "O‘tkir bronxitning asosiy belgisi qaysi?",
+                options: [
+                    "Yo‘tal va balg‘am ajralishi",
+                    "Quloq og‘rig‘i",
+                    "Ko‘rishning pasayishi",
+                    "Bo‘g‘im deformatsiyasi"
+                ]
+            },
+            {
+                q: "Bronxial astma uchun xos belgi qaysi?",
+                options: [
+                    "Nafas chiqarishning qiyinlashishi va hansirash xuruji",
+                    "Quruq teri",
+                    "Qorin og‘rig‘i",
+                    "Siydik ajralishining ko‘payishi"
+                ]
+            },
+            {
+                q: "Bronxial astma xurujida bemorga qanday holat beriladi?",
+                options: [
+                    "Yarim o‘tirgan holat beriladi",
+                    "Tekis yotqiziladi",
+                    "Boshini pastga qaratiladi",
+                    "Qorni bilan yotqiziladi"
+                ]
+            },
+            {
+                q: "Zotiljam (pnevmoniya) nima?",
+                options: [
+                    "O‘pka to‘qimasining yallig‘lanishi",
+                    "Bronxlarning kengayishi",
+                    "Plevraning shikastlanishi",
+                    "Yurak pardasining yallig‘lanishi"
+                ]
+            },
+            {
+                q: "O‘pka absessi nima?",
+                options: [
+                    "O‘pka to‘qimasida yiringli bo‘shliq hosil bo‘lishi",
+                    "O‘pkada suyuqlik to‘planishi",
+                    "Bronxlarning torayishi",
+                    "O‘pkaning havo bilan to‘lishi"
+                ]
+            },
+            {
+                q: "Ekssudativ plevritda nima kuzatiladi?",
+                options: [
+                    "Plevra bo‘shlig‘ida suyuqlik to‘planadi",
+                    "Plevrada havo to‘planadi",
+                    "O‘pka hajmi ortadi",
+                    "Bronxlar kengayadi"
+                ]
+            },
+            {
+                q: "O‘pka silining qo‘zg‘atuvchisi nima?",
+                options: [
+                    "Sil mikobakteriyasi",
+                    "Stafilokokk",
+                    "Streptokokk",
+                    "Gripp virusi"
+                ]
+            },
+            {
+                q: "O‘pka emfizemasida qanday o‘zgarish kuzatiladi?",
+                options: [
+                    "O‘pka alveolalari kengayib, elastikligi kamayadi",
+                    "O‘pka to‘qimasi zichlashadi",
+                    "Plevrada yiring to‘planadi",
+                    "Bronxlar butunlay yo‘qoladi"
+                ]
+            },
+            {
+                q: "O‘pka rakining asosiy xavf omillaridan biri qaysi?",
+                options: [
+                    "Chekish",
+                    "Ko‘p suv ichish",
+                    "Meva iste’mol qilish",
+                    "Jismoniy mashqlar"
+                ]
+            },
+            {
+                q: "Qon tuflash kuzatilganda hamshiraning birinchi vazifasi nima?",
+                options: [
+                    "Bemorni tinchlantirish va shoshilinch tibbiy yordam chaqirish",
+                    "Bemorni yurishga majburlash",
+                    "Issiq vanna qabul qildirish",
+                    "Bemorni ovqatlantirish"
+                ]
+            },
+            {
+                q: "Gipertoniya kasalligi qanday holat?",
+                options: [
+                    "Arterial qon bosimining doimiy yuqori bo‘lishi",
+                    "Qon bosimining pasayishi",
+                    "Yurak urishining to‘xtashi",
+                    "Qonda gemoglobinning kamayishi"
+                ]
+            },
+            {
+                q: "Gipertonik krizning asosiy belgisi qaysi?",
+                options: [
+                    "Qon bosimining keskin ko‘tarilishi va bosh og‘rig‘i",
+                    "Tana haroratining pasayishi",
+                    "Ko‘rishning yaxshilanishi",
+                    "Ishtahaning ortishi"
+                ]
+            },
+            {
+                q: "Gipertonik krizda bemorga qanday holat beriladi?",
+                options: [
+                    "Yarim o‘tirgan holat berish va tinchlantirish",
+                    "Boshini pastga qaratish",
+                    "Tez yurishga majburlash",
+                    "Qorni bilan yotqizish"
+                ]
+            },
+            {
+                q: "Ateroskleroz kasalligida nima sodir bo‘ladi?",
+                options: [
+                    "Qon tomir devorida yog‘simon blyashkalar hosil bo‘ladi",
+                    "O‘pka yallig‘lanadi",
+                    "Buyrakda tosh hosil bo‘ladi",
+                    "Qonda kislorod ko‘payadi"
+                ]
+            },
+            {
+                q: "YuIK qisqartmasining ma’nosi nima?",
+                options: [
+                    "Yurak ishemik kasalligi",
+                    "Yuqori nafas yo‘llari kasalligi",
+                    "Yurak infeksion kasalligi",
+                    "Yurak ichki kasalligi"
+                ]
+            },
+            {
+                q: "Stenokardiyaning asosiy belgisi qaysi?",
+                options: [
+                    "To‘sh ortida siquvchi og‘riq",
+                    "Quloq og‘rig‘i",
+                    "Bel og‘rig‘i",
+                    "Qorin dam bo‘lishi"
+                ]
+            },
+            {
+                q: "Miokard infarkti nima?",
+                options: [
+                    "Yurak mushagining bir qismi qon bilan ta’minlanmay, nekrozga uchrashi",
+                    "Yurak klapanining kengayishi",
+                    "Yurak urishining tezlashishi",
+                    "Qon bosimining doimiy pasayishi"
+                ]
+            },
+            {
+                q: "Miokard infarktiga shubha qilinganda birinchi navbatda nima qilish kerak?",
+                options: [
+                    "Tez yordam chaqirish va bemorga jismoniy tinchlik berish",
+                    "Bemorni yurgizish",
+                    "Issiq kompress qo‘yish",
+                    "Bemorni ovqatlantirish"
+                ]
+            },
+            {
+                q: "O‘tkir yurak yetishmovchiligining belgisi qaysi?",
+                options: [
+                    "Hansirash va nafas yetishmovchiligi",
+                    "Ishtahaning ortishi",
+                    "Teri namligining kamayishi",
+                    "Soch to‘kilishi"
+                ]
+            },
+            {
+                q: "Surunkali yurak yetishmovchiligida qaysi belgi ko‘p uchraydi?",
+                options: [
+                    "Oyoqlarda shish va hansirash",
+                    "Ko‘rishning yaxshilanishi",
+                    "Quloq shang‘illashi",
+                    "Tana vaznining keskin kamayishi"
+                ]
+            },
+            {
+                q: "Kollaps nima?",
+                options: [
+                    "Qon tomir tonusining keskin pasayishi natijasida qon bosimining tushishi",
+                    "Qon bosimining ko‘tarilishi",
+                    "Yurak mushagining qalinlashishi",
+                    "Nafas olishning tezlashishi"
+                ]
+            },
+            {
+                q: "Hushdan ketganda hamshira nima qilishi kerak?",
+                options: [
+                    "Bemorni xavfsiz holatga keltirib, nafasini tekshirish va yordam chaqirish",
+                    "Bemorni tik turg‘izish",
+                    "Bemorni ovqatlantirish",
+                    "Issiq vanna qildirish"
+                ]
+            },
+            {
+                q: "Kardiogen shok nima?",
+                options: [
+                    "Yurakning nasoslik faoliyati keskin buzilishi natijasidagi shok",
+                    "Allergik reaksiya",
+                    "Buyrak faoliyatining kuchayishi",
+                    "O‘pka yallig‘lanishi"
+                ]
+            },
+            {
+                q: "Yurak astmasining asosiy belgisi qaysi?",
+                options: [
+                    "Kechasi kuchayadigan bo‘g‘ilish va hansirash",
+                    "Qorin og‘rig‘i",
+                    "Teri qichishishi",
+                    "Siydik ajralishining ortishi"
+                ]
+            },
+            {
+                q: "O‘pka shishida qanday belgi kuzatiladi?",
+                options: [
+                    "Ko‘pik aralash balg‘am va kuchli hansirash",
+                    "Quruq teri",
+                    "Ishtahaning ortishi",
+                    "Quloq og‘rig‘i"
+                ]
+            },
+            {
+                q: "Gipertonik krizda hamshira nimalarni nazorat qilishi kerak?",
+                options: [
+                    "Arterial qon bosimi, puls va nafas olishni",
+                    "Faqat tana vaznini",
+                    "Faqat ko‘rish qobiliyatini",
+                    "Faqat tana haroratini"
+                ]
+            },
+            {
+                q: "Endoskopik tekshirish usuli nima uchun qo‘llaniladi?",
+                options: [
+                    "Ichki a’zolarni maxsus optik asbob yordamida ko‘rish uchun",
+                    "Qon bosimini o‘lchash uchun",
+                    "Qon tarkibini aniqlash uchun",
+                    "Yurak elektr faoliyatini yozish uchun"
+                ]
+            },
+            {
+                q: "UTT tekshiruvi qanday usul?",
+                options: [
+                    "Ultratovush yordamida tekshirish",
+                    "Rentgen nurlari bilan tekshirish",
+                    "Elektr toki yordamida tekshirish",
+                    "Magnit maydonisiz tekshirish"
+                ]
+            },
+            {
+                q: "Kontrast moddalar nima maqsadda qo‘llaniladi?",
+                options: [
+                    "Tekshirilayotgan a’zolar va tuzilmalarning tasvirini aniqroq ko‘rsatish uchun",
+                    "Bemorning haroratini tushirish uchun",
+                    "Qon bosimini oshirish uchun",
+                    "Og‘riqni yo‘qotish uchun"
+                ]
+            },
+            {
+                q: "Kontrast modda yuborishdan oldin nimani aniqlash muhim?",
+                options: [
+                    "Kontrast moddaga allergik reaksiya va buyrak faoliyatiga oid xavf omillarini",
+                    "Bemorning bo‘yini",
+                    "Bemorning soch rangini",
+                    "Bemorning kasbini"
+                ]
+            },
+            {
+                q: "EKG tekshiruvidan oldin bemor qanday tayyorlanadi?",
+                options: [
+                    "Tinch holatda yotqiziladi va elektrodlar qo‘yiladigan joy tayyorlanadi",
+                    "Yugurtiriladi",
+                    "Ko‘p ovqat yediriladi",
+                    "Issiq vanna qildiriladi"
+                ]
+            },
+            {
+                q: "ExoKG tekshiruvi yordamida nima baholanadi?",
+                options: [
+                    "Yurak tuzilishi, klapanlari va qisqarish faoliyati",
+                    "Oshqozon shirasi",
+                    "Qonning ivishi",
+                    "O‘pka mikroblari"
+                ]
+            },
+            {
+                q: "DopplerKG tekshiruvi nimani aniqlashga yordam beradi?",
+                options: [
+                    "Yurak va qon tomirlardagi qon oqimini",
+                    "Qondagi glyukoza miqdorini",
+                    "Siydik tarkibini",
+                    "Oshqozon kislotaliligini"
+                ]
+            },
+            {
+                q: "Pikfluometriya qanday ko‘rsatkichni aniqlaydi?",
+                options: [
+                    "Nafas chiqarishning maksimal tezligini",
+                    "Yurak urish tezligini",
+                    "Qon bosimini",
+                    "Tana haroratini"
+                ]
+            },
+            {
+                q: "Qariyalarda nafas olish tizimi kasalliklarida parvarishning muhim jihati qaysi?",
+                options: [
+                    "Nafas olishni kuzatish, xona havosini yangilash va shifokor ko‘rsatmalariga rioya qilish",
+                    "Bemorni doimiy yotqizib qo‘yish",
+                    "Suyuqlikni doimo taqiqlash",
+                    "Harakatni butunlay cheklash"
+                ]
+            },
+            {
+                q: "Qariyalarda yurak-qon tomir kasalliklarida hamshiraning asosiy vazifasi nima?",
+                options: [
+                    "Qon bosimi, puls, shish va umumiy holatni muntazam kuzatish",
+                    "Dori vositalarini o‘zboshimchalik bilan berish",
+                    "Bemorni jismoniy zo‘riqtirish",
+                    "Shifokor ko‘rsatmalarini bajarmaslik"
+                ]
+            },
+            {
+                q: "O‘pka sili gumon qilingan bemordan balg‘am qanday yig‘iladi?",
+                options: [
+                    "Maxsus steril idishga, yo‘tal orqali ajratilgan balg‘amni yig‘ib",
+                    "Ochiq joyda tupurib",
+                    "Oddiy qog‘ozga yig‘ib",
+                    "Siydik idishiga yig‘ib"
+                ]
+            },
+            {
+                q: "Fizioterapiya bo‘limidagi muolaja xonalariga qo‘yiladigan asosiy talab qaysi?",
+                options: [
+                    "Toza, shamollatiladigan va xavfsizlik talablariga javob beradigan bo‘lishi",
+                    "Qorong‘i va shamollatilmaydigan bo‘lishi",
+                    "Harorat nazorati talab qilinmasligi",
+                    "Jihozlar tekshirilmasligi"
+                ]
+            },
+            {
+                q: "Fizioterapiya muolajalarini boshlashdan oldin hamshira nima qilishi kerak?",
+                options: [
+                    "Shifokor ko‘rsatmasini tekshirishi va bemorning holatini baholashi",
+                    "Bemorni tayyorlamasdan muolajani boshlashi",
+                    "Bemorning shikoyatlarini e’tiborsiz qoldirishi",
+                    "Jihozlarni tekshirmasligi"
+                ]
+            },
+            {
+                q: "Fizioterapiya xonasida elektr jihozlari bilan ishlashda eng muhim qoida qaysi?",
+                options: [
+                    "Jihozlarning sozligini va elektr xavfsizligini tekshirish",
+                    "Jihozlarni nam qo‘l bilan ushlash",
+                    "Nosoz jihozdan foydalanish",
+                    "Simlarni o‘zboshimchalik bilan ta’mirlash"
+                ]
+            },
+            {
+                q: "Bemor bilan muolaja oldidan muloqot qilishdan maqsad nima?",
+                options: [
+                    "Muolaja tartibini tushuntirish va roziligini olish",
+                    "Bemorni shoshiltirish",
+                    "Bemor savollariga javob bermaslik",
+                    "Muolaja xavflarini yashirish"
+                ]
+            },
+            {
+                q: "Fizioterapiya bo‘limida asosiy hujjatlardan biri qaysi?",
+                options: [
+                    "Muolaja tayinlovlari va bajarilgan muolajalar qayd etiladigan tibbiy hujjatlar",
+                    "Oshxona menyusi",
+                    "Bemorning shaxsiy kundaligi",
+                    "Xodimlarning shaxsiy yozishmalari"
+                ]
+            },
+            {
+                q: "Fizioterapiya muolajasi vaqtida bemorda bosh aylanishi paydo bo‘lsa, hamshira nima qiladi?",
+                options: [
+                    "Muolajani to‘xtatib, bemor holatini baholaydi va shifokorga xabar beradi",
+                    "Muolajani davom ettiradi",
+                    "Bemorni yolg‘iz qoldiradi",
+                    "Muolaja vaqtini uzaytiradi"
+                ]
+            },
+            {
+                q: "Oddiy fizioterapiya muolajalariga qaysi biri kiradi?",
+                options: [
+                    "Davolovchi jismoniy mashqlar",
+                    "Jarrohlik amaliyoti",
+                    "Qon quyish",
+                    "Biopsiya"
+                ]
+            },
+            {
+                q: "Fizioterapiya muolajalarining asosiy maqsadi nima?",
+                options: [
+                    "Organizm faoliyatini tiklash, yaxshilash va sog‘lomlashtirish",
+                    "Faqat tana haroratini oshirish",
+                    "Faqat og‘riqni yashirish",
+                    "Barcha dori vositalarini bekor qilish"
+                ]
+            },
+            {
+                q: "Fizioterapevtik muolajaga ko‘rsatma nimani anglatadi?",
+                options: [
+                    "Muolajani qo‘llash maqsadga muvofiq bo‘lgan holat yoki kasallikni",
+                    "Muolajani har qanday bemorga bajarish shartligini",
+                    "Muolajani taqiqlovchi holatni",
+                    "Muolajadan keyingi asoratni"
+                ]
+            },
+            {
+                q: "Fizioterapevtik muolajaga monelik (qarshi ko‘rsatma) nima?",
+                options: [
+                    "Muolajani qo‘llash mumkin bo‘lmagan holat",
+                    "Muolajani bajarish uchun sabab",
+                    "Muolajaning davomiyligi",
+                    "Muolaja xonasining jihozi"
+                ]
+            },
+            {
+                q: "Muolaja vaqtida terida kuchli qizarish, achishish yoki og‘riq paydo bo‘lsa, nima qilish kerak?",
+                options: [
+                    "Muolajani to‘xtatish va bemor holatini baholash",
+                    "Muolajani kuchaytirish",
+                    "Bemorni e’tiborsiz qoldirish",
+                    "Muolajani belgilangan vaqtdan uzaytirish"
+                ]
+            },
+            {
+                q: "Fizioterapiya muolajasidan oldin bemorga qanday ma’lumot beriladi?",
+                options: [
+                    "Muolajaning maqsadi, bajarilish tartibi va ehtimoliy noqulayliklari",
+                    "Faqat muolaja narxi",
+                    "Boshqa bemorlarning tashxisi",
+                    "Tibbiy hujjatlarga aloqasiz ma’lumotlar"
+                ]
+            },
+            {
+                q: "Turli kasalliklarda fizioterapiya muolajasini tanlashda nima hisobga olinadi?",
+                options: [
+                    "Tashxis, kasallik bosqichi, bemorning umumiy holati va qarshi ko‘rsatmalar",
+                    "Faqat muolaja xonasining bo‘shligi",
+                    "Faqat bemorning xohishi",
+                    "Faqat xonadagi harorat"
+                ]
+            },
+            {
+                q: "Fizioterapiya muolajalarini kim tayinlaydi?",
+                options: [
+                    "Shifokor",
+                    "Bemorning qarindoshi",
+                    "Istalgan bo‘lim xodimi",
+                    "Muolaja xonasiga kelgan boshqa bemor"
+                ]
+            },
+            {
+                q: "Sog‘lomlashtirish maqsadida fizioterapiya muolajalarini qo‘llashda asosiy tamoyil qaysi?",
+                options: [
+                    "Muolajani individual tanlash va bemor holatini kuzatish",
+                    "Hamma bemorga bir xil muolajani qo‘llash",
+                    "Qarshi ko‘rsatmalarni hisobga olmaslik",
+                    "Muolajani nazoratsiz o‘tkazish"
+                ]
+            },
+            {
+                q: "Yurak-qon tomir kasalliklarida yengil jismoniy mashqlar nima maqsadda qo‘llaniladi?",
+                options: [
+                    "Qon aylanishini qo‘llab-quvvatlash va jismoniy faollikni asta-sekin oshirish uchun",
+                    "Yurakka keskin zo‘riqish berish uchun",
+                    "Bemorni charchatish uchun",
+                    "Nafasni uzoq ushlab turish uchun"
+                ]
+            },
+            {
+                q: "Yurak-qon tomir kasalligi bo‘lgan bemor mashq bajarayotganda nimani kuzatish muhim?",
+                options: [
+                    "Puls, arterial bosim, nafas va bemorning umumiy holatini",
+                    "Faqat tana vaznini",
+                    "Faqat ko‘z rangini",
+                    "Faqat ishtahasini"
+                ]
+            },
+            {
+                q: "Yurish mashqlarini boshlashda qaysi yondashuv to‘g‘ri?",
+                options: [
+                    "Bemor imkoniyatiga mos, qisqa masofadan boshlab asta-sekin oshirish",
+                    "Birdan tez va uzoq yurish",
+                    "Og‘riq bo‘lsa ham davom ettirish",
+                    "Dam olishga ruxsat bermaslik"
+                ]
+            },
+            {
+                q: "Yurak-qon tomir kasalliklarida qo‘l-oyoq harakatlari qanday bajarilishi kerak?",
+                options: [
+                    "Yengil, ravon va bemor imkoniyatiga mos bajarilishi",
+                    "Keskin va tez bajarilishi",
+                    "Nafasni ushlab bajarilishi",
+                    "Faqat og‘ir yuk bilan bajarilishi"
+                ]
+            },
+            {
+                q: "Mashq vaqtida ko‘krakda og‘riq yoki kuchli hansirash paydo bo‘lsa, hamshira nima qiladi?",
+                options: [
+                    "Mashqni to‘xtatadi, bemorni xavfsiz holatga keltiradi va tibbiy yordam chaqiradi",
+                    "Mashqni davom ettiradi",
+                    "Bemorni tez yurishga undaydi",
+                    "Bemorni yolg‘iz qoldiradi"
+                ]
+            },
+            {
+                q: "Nafas mashqlarining asosiy maqsadi nima?",
+                options: [
+                    "Nafas olish faoliyatini yaxshilash va nafas mushaklarini mashq qildirish",
+                    "Nafasni butunlay to‘xtatish",
+                    "Yurak urishini to‘xtatish",
+                    "Tana haroratini oshirish"
+                ]
+            },
+            {
+                q: "Nafas mashqlarini bajarishda bemor qanday nafas olishi tavsiya etiladi?",
+                options: [
+                    "Tinch, ravon va nazorat bilan",
+                    "Juda tez va tartibsiz",
+                    "Faqat og‘izni berkitib",
+                    "Nafasni imkon qadar uzoq ushlab"
+                ]
+            },
+            {
+                q: "Diafragmal nafas olishda qaysi qismning harakati sezilarli bo‘ladi?",
+                options: [
+                    "Qorin devori",
+                    "Faqat yelka",
+                    "Faqat bosh",
+                    "Faqat qo‘l panjalari"
+                ]
+            },
+            {
+                q: "Nafas mashqlarini bajarishda bemorning holati qanday bo‘lishi kerak?",
+                options: [
+                    "Qulay, erkin nafas olishga imkon beradigan holatda",
+                    "Noqulay va zo‘riqib o‘tirgan",
+                    "Boshini pastga osiltirgan",
+                    "Majburan tik turgan"
+                ]
+            },
+            {
+                q: "Nafas mashqlari qaysi holatda to‘xtatilishi kerak?",
+                options: [
+                    "Bosh aylanishi, ko‘krak og‘rig‘i yoki kuchli hansirash yuzaga kelganda",
+                    "Bemor o‘zini yaxshi his qilganda",
+                    "Nafas ravonlashganda",
+                    "Mashq oson bajarilganda"
+                ]
+            },
+            {
+                q: "Fizioterapiya jihozlaridan foydalanishdan oldin nima tekshiriladi?",
+                options: [
+                    "Texnik sozligi, elektr simlari va xavfsizlik holati",
+                    "Jihozning rangi",
+                    "Jihozning ishlab chiqarilgan reklama materiali",
+                    "Xonaning bezaklari"
+                ]
+            },
+            {
+                q: "Fizioterapiya muolajalarida aseptika qoidalariga rioya qilish nimaga xizmat qiladi?",
+                options: [
+                    "Infeksiya tarqalishining oldini olishga",
+                    "Muolaja vaqtini uzaytirishga",
+                    "Qon bosimini oshirishga",
+                    "Jihoz quvvatini ko‘paytirishga"
+                ]
+            },
+            {
+                q: "Bemorning fizioterapiya muolajasiga roziligi qanday olinadi?",
+                options: [
+                    "Muolaja haqida tushuntirish berilgach, bemorning ongli roziligi bilan",
+                    "Bemor xabardor qilinmasdan",
+                    "Faqat boshqa bemorning roziligi bilan",
+                    "Hujjatlarni to‘ldirmasdan majburan"
+                ]
+            },
+            {
+                q: "Fizioterapiya muolajasi tugagach hamshira nima qilishi kerak?",
+                options: [
+                    "Bemor holatini baholashi, jihozni o‘chirishi va kerakli qaydlarni kiritishi",
+                    "Bemorni darhol nazoratsiz qoldirishi",
+                    "Jihozni yoqilgan holda qoldirishi",
+                    "Muolaja natijasini qayd etmasligi"
+                ]
+            },
+            {
+                q: "Reabilitatsiya jarayonida mashqlarni tanlashda qaysi omil muhim?",
+                options: [
+                    "Bemorning tashxisi, funksional imkoniyati va shifokor tavsiyasi",
+                    "Faqat hamshiraning shaxsiy xohishi",
+                    "Barcha bemorlarga bir xil yuklama berish",
+                    "Bemorning charchashini hisobga olmaslik"
+                ]
+            },
+            {
+                q: "Gidroterapiya nima?",
+                options: [
+                    "Davolash va sog‘lomlashtirish maqsadida suvdan foydalanish",
+                    "Davolashda faqat elektr tokidan foydalanish",
+                    "Davolashda faqat balchiqdan foydalanish",
+                    "Qon bilan davolash usuli"
+                ]
+            },
+            {
+                q: "Gidroterapiyaning qaysi turi suv muolajasiga kiradi?",
+                options: [
+                    "Dush va vannalar",
+                    "Elektroforez",
+                    "Parafin aplikatsiyasi",
+                    "Ultratovush muolajasi"
+                ]
+            },
+            {
+                q: "Gidroterapiya muolajasidan oldin hamshira nimani aniqlashi kerak?",
+                options: [
+                    "Shifokor tayinlovi, bemorning umumiy holati va suv haroratiga sezgirligini",
+                    "Bemorning kiyim rangini",
+                    "Faqat bemorning bo‘yini",
+                    "Bemorning kasbini"
+                ]
+            },
+            {
+                q: "Gidroterapiyada suv harorati qanday tanlanadi?",
+                options: [
+                    "Muolaja turi, shifokor tavsiyasi va bemorning holatiga qarab",
+                    "Barcha bemorlarga bir xil belgilanadi",
+                    "Faqat bemorning xohishiga qarab",
+                    "Har doim juda issiq qilinadi"
+                ]
+            },
+            {
+                q: "Balchiq bilan davolash usuli qanday ataladi?",
+                options: [
+                    "Peloidoterapiya (balchiq terapiyasi)",
+                    "Gidroterapiya",
+                    "Girudoterapiya",
+                    "Aeroterapiya"
+                ]
+            },
+            {
+                q: "Davolovchi balchiq muolajasining ta’sirlaridan biri qaysi?",
+                options: [
+                    "Mahalliy issiqlik ta’siri ko‘rsatib, ayrim to‘qimalarda qon aylanishiga ta’sir qilishi",
+                    "Faqat eshitishni yaxshilash",
+                    "Qon tarkibini darhol o‘zgartirish",
+                    "Suyaklarni uzaytirish"
+                ]
+            },
+            {
+                q: "Balchiq muolajasiga qarshi ko‘rsatmalardan biri qaysi?",
+                options: [
+                    "O‘tkir isitmali yoki faol yallig‘lanish holati",
+                    "Shifokor tavsiya qilgan va nazorat qilinadigan reabilitatsiya holati",
+                    "Muolajaga ko‘rsatma mavjudligi",
+                    "Bemorning muolaja haqida savol berishi"
+                ]
+            },
+            {
+                q: "Balchiq muolajasidan keyin hamshira nima qilishi kerak?",
+                options: [
+                    "Bemor holatini kuzatishi, terisini tekshirishi va dam olishini ta’minlashi",
+                    "Bemorni darhol sovuq joyga chiqarishi",
+                    "Muolaja natijasini qayd etmasligi",
+                    "Bemorni jismoniy zo‘riqtirishi"
+                ]
+            },
+            {
+                q: "Girudoterapiya nima?",
+                options: [
+                    "Tibbiy zuluklardan foydalanib davolash usuli",
+                    "Suv bilan davolash",
+                    "Balchiq bilan davolash",
+                    "Elektr toki bilan davolash"
+                ]
+            },
+            {
+                q: "Girudoterapiyada qanday zuluk qo‘llaniladi?",
+                options: [
+                    "Maxsus tibbiy maqsadda yetishtirilgan steril tibbiy zuluk",
+                    "Har qanday tabiiy suv zulugi",
+                    "Uy hayvonlaridagi parazit zuluk",
+                    "Quritilgan zuluk"
+                ]
+            },
+            {
+                q: "Gigiyena fanining asosiy maqsadi nima?",
+                options: [
+                    "Inson salomatligini saqlash va mustahkamlash",
+                    "Faqat kasalliklarni dori bilan davolash",
+                    "Faqat jarrohlik amaliyotlarini bajarish",
+                    "Faqat laboratoriya tahlillarini o‘tkazish"
+                ]
+            },
+            {
+                q: "Mehnat gigiyenasi nimani o‘rganadi?",
+                options: [
+                    "Mehnat jarayoni va ishlab chiqarish muhitining inson salomatligiga ta’sirini",
+                    "Faqat ovqat mahsulotlarining tarkibini",
+                    "Faqat yuqumli kasalliklarning davosini",
+                    "Faqat dori vositalarini saqlashni"
+                ]
+            },
+            {
+                q: "Mehnat gigiyenasining asosiy vazifalaridan biri qaysi?",
+                options: [
+                    "Kasb kasalliklari va mehnat bilan bog‘liq zararli ta’sirlarning oldini olish",
+                    "Ish vaqtini imkon qadar uzaytirish",
+                    "Himoya vositalaridan foydalanishni bekor qilish",
+                    "Ish joyidagi shamollatishni to‘xtatish"
+                ]
+            },
+            {
+                q: "Ishlab chiqarish muhitidagi fizik omilni belgilang.",
+                options: [
+                    "Shovqin",
+                    "Bakteriyalar",
+                    "Viruslar",
+                    "Mog‘or zamburug‘lari"
+                ]
+            },
+            {
+                q: "Kimyoviy zararli omilga qaysi biri misol bo‘ladi?",
+                options: [
+                    "Zaharli gaz va bug‘lar",
+                    "Haddan tashqari shovqin",
+                    "Tebranish",
+                    "Ionlashtiruvchi bo‘lmagan yorug‘lik"
+                ]
+            },
+            {
+                q: "Ish joyida yetarli shamollatishning ahamiyati nimada?",
+                options: [
+                    "Havodagi zararli moddalar va ortiqcha namlikni kamaytiradi",
+                    "Xonadagi kislorodni butunlay yo‘qotadi",
+                    "Mikroblarning ko‘payishini tezlashtiradi",
+                    "Haroratni doimo oshiradi"
+                ]
+            },
+            {
+                q: "Shaxsiy himoya vositasiga qaysi biri kiradi?",
+                options: [
+                    "Niqob, qo‘lqop va maxsus kiyim",
+                    "Ish stoli va stul",
+                    "Deraza va eshik",
+                    "Tibbiy hujjat"
+                ]
+            },
+            {
+                q: "Kasb kasalligi deb nimaga aytiladi?",
+                options: [
+                    "Mehnat sharoitidagi zararli omillar ta’sirida yuzaga keladigan kasallikka",
+                    "Faqat tug‘ma kasallikka",
+                    "Faqat mavsumiy shamollashga",
+                    "Faqat maishiy jarohatga"
+                ]
+            },
+            {
+                q: "Sterilizatsiya nima?",
+                options: [
+                    "Buyum va asboblardagi barcha mikroorganizmlar, jumladan sporalarni yo‘q qilish jarayoni",
+                    "Faqat ko‘zga ko‘rinadigan kirlarni ketkazish",
+                    "Faqat yoqimsiz hidni yo‘qotish",
+                    "Faqat mikroblar sonini kamaytirish"
+                ]
+            },
+            {
+                q: "Dezinfeksiya nima?",
+                options: [
+                    "Tashqi muhit obyektlaridagi kasallik qo‘zg‘atuvchi mikroorganizmlarni yo‘qotish yoki kamaytirish",
+                    "Barcha sporalarni albatta yo‘q qilish",
+                    "Asboblarni mexanik ta’mirlash",
+                    "Tibbiy buyumlarni qadoqlash"
+                ]
+            },
+            {
+                q: "Sterilizatsiyadan oldingi tozalashning maqsadi nima?",
+                options: [
+                    "Buyumlardan qon, oqsil, yog‘ va boshqa iflosliklarni ketkazish",
+                    "Asboblarni bo‘yash",
+                    "Metallni yumshatish",
+                    "Asboblarning o‘lchamini o‘zgartirish"
+                ]
+            },
+            {
+                q: "Bug‘ bilan sterilizatsiya qaysi qurilmada amalga oshiriladi?",
+                options: [
+                    "Avtoklavda",
+                    "Termometrda",
+                    "Mikroskopda",
+                    "Sentrifugada"
+                ]
+            },
+            {
+                q: "Quruq issiqlik bilan sterilizatsiya qaysi qurilmada bajariladi?",
+                options: [
+                    "Quruq issiqlik shkafida",
+                    "Sovutkichda",
+                    "Inkubatorda",
+                    "Distillyatorda"
+                ]
+            },
+            {
+                q: "Sterilizatsiya sifatini nazorat qilish usullaridan biri qaysi?",
+                options: [
+                    "Kimyoviy indikatorlardan foydalanish",
+                    "Asbob rangiga qarab taxmin qilish",
+                    "Faqat qadoq og‘irligini o‘lchash",
+                    "Asbobni hidlab ko‘rish"
+                ]
+            },
+            {
+                q: "Tibbiy asboblarni sterilizatsiyadan oldin nima qilish kerak?",
+                options: [
+                    "Dezinfeksiya va sterilizatsiyadan oldingi tozalash talablariga rioya qilish",
+                    "Ularni darhol bemorga ishlatish",
+                    "Faqat quruq mato bilan artish",
+                    "Qadoqsiz holda saqlash"
+                ]
+            },
+            {
+                q: "Mikroorganizmlarning tashqi muhitda tarqalishiga qaysi omil yordam berishi mumkin?",
+                options: [
+                    "Havo, suv, tuproq va ifloslangan buyumlar",
+                    "Faqat steril asboblar",
+                    "Faqat toza ichimlik suvi",
+                    "Faqat quyosh nuri"
+                ]
+            },
+            {
+                q: "Mikroorganizmlarga yuqori harorat qanday ta’sir ko‘rsatishi mumkin?",
+                options: [
+                    "Ko‘plab mikroorganizmlarni nobud qilishi mumkin",
+                    "Barcha mikroblarni doimo ko‘paytiradi",
+                    "Mikroorganizmlarga umuman ta’sir qilmaydi",
+                    "Ularni ko‘zga ko‘rinadigan qiladi"
+                ]
+            },
+            {
+                q: "Ultrabinafsha nurlar tibbiyot muassasalarida nima maqsadda qo‘llanadi?",
+                options: [
+                    "Havo va ayrim yuzalarni zararsizlantirish uchun",
+                    "Asboblarni mexanik tozalash uchun",
+                    "Qon bosimini o‘lchash uchun",
+                    "Dori vositalarini aralashtirish uchun"
+                ]
+            },
+            {
+                q: "Qo‘l gigiyenasiga rioya qilishning asosiy ahamiyati nima?",
+                options: [
+                    "Infeksiya tarqalishining oldini olish",
+                    "Tibbiy asboblarni o‘tkirlash",
+                    "Xonadagi haroratni boshqarish",
+                    "Sterilizatsiya vaqtini qisqartirish"
+                ]
+            },
+            {
+                q: "Tibbiyot xodimi biologik suyuqlik bilan ishlaganda nima qilishi kerak?",
+                options: [
+                    "Qo‘lqop va zarur shaxsiy himoya vositalaridan foydalanishi",
+                    "Himoya vositalarisiz ishlashi",
+                    "Ish joyida ovqatlanishi",
+                    "Ish tugagach qo‘l gigiyenasini bajarmasligi"
+                ]
+            }
+        ];
+
+        // ==================== LOCALSTORAGE KEYS & CONSTANTS ====================
+        const STORAGE_KEYS = {
+            SETTINGS: 'yultech_2kurs_settings_v1',
+            SESSION: 'yultech_2kurs_session_v1',
+            LAST_RESULT: 'yultech_2kurs_last_result_v1'
+        };
+        const CHOICE_LABELS = ['A', 'B', 'C', 'D', 'E'];
+
+        // ==================== APPLICATION STATE ====================
+        let appSettings = {
+            mode: 'practice',         // 'practice' ('∞ Cheksiz') | 'exam' (graded summary)
+            questionCount: 'all',     // 'all' | 25 | 50 | 100
+            shuffleQuestions: true,
+            shuffleOptions: true
+        };
+
+        // Draft settings inside the modal before clicking "Saqlash va testni boshlash"
+        let modalDraft = { ...appSettings };
+
+        // Active quiz session state
+        let quizSession = {
+            presetKey: 'all',
+            title: 'Aralash test (Barcha mavzular)',
+            mode: 'practice',
+            questions: [],            // { q, options: string[], correctIndex: number }
+            currentIndex: 0,
+            answers: [],              // number | null
+            reviewFilter: 'all'
+        };
+
+        // ==================== BOOTSTRAP ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSettingsFromStorage();
+            updateHomeStats();
+            renderResumeBanner();
+            renderLastResultCard();
+        });
+
+        function loadSettingsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appSettings = { ...appSettings, ...parsed };
+                }
+            } catch (err) {
+                console.warn('Settings load error:', err);
+            }
+        }
+
+        function persistSettings() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+            } catch (err) {
+                console.warn('Settings save error:', err);
+            }
+        }
+
+        function updateHomeStats() {
+            const total = RAW_QUESTIONS_201.length;
+            document.getElementById('home-total-questions').textContent = total;
+            document.getElementById('home-all-label').textContent = `${total} ta savol`;
+            document.querySelectorAll('.modal-qcount-btn[data-qcount="all"]').forEach(btn => {
+                btn.textContent = `Barchasi (${total})`;
+            });
+        }
+
+        function renderResumeBanner() {
+            const banner = document.getElementById('resume-banner');
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
+                if (!raw) {
+                    banner.classList.add('hidden');
+                    return;
+                }
+                const saved = JSON.parse(raw);
+                if (saved && Array.isArray(saved.questions) && saved.questions.length > 0) {
+                    banner.classList.remove('hidden');
+                    document.getElementById('resume-meta').textContent =
+                        `${saved.title} • Savol ${saved.currentIndex + 1} / ${saved.questions.length}`;
+                } else {
+                    banner.classList.add('hidden');
+                }
+            } catch (err) {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function discardSavedSession() {
+            localStorage.removeItem(STORAGE_KEYS.SESSION);
+            renderResumeBanner();
+            showToast('Saqlangan test bekor qilindi');
+        }
+
+        function renderLastResultCard() {
+            const card = document.getElementById('last-result-card');
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.LAST_RESULT);
+                if (!raw) {
+                    card.classList.add('hidden');
+                    return;
+                }
+                const res = JSON.parse(raw);
+                card.classList.remove('hidden');
+                document.getElementById('last-result-title').textContent = res.title;
+                document.getElementById('last-result-stats').textContent =
+                    `${res.correct} / ${res.total} to‘g‘ri • ${res.mode === 'exam' ? 'Imtihon rejimi' : 'Mashq rejimi'}`;
+                document.getElementById('last-result-percent').textContent = `${res.percent}%`;
+            } catch (err) {
+                card.classList.add('hidden');
+            }
+        }
+
+        // ==================== FISHER-YATES SHUFFLE ====================
+        function shuffleList(items) {
+            const arr = [...items];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // ==================== VIEW SWITCHING ====================
+        function showView(viewId) {
+            ['view-home', 'view-quiz', 'view-results'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(viewId).classList.remove('hidden');
+
+            const footer = document.getElementById('quiz-footer');
+            if (viewId === 'view-quiz') {
+                footer.classList.remove('hidden');
+            } else {
+                footer.classList.add('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goHome() {
+            renderResumeBanner();
+            renderLastResultCard();
+            showView('view-home');
+        }
+
+        // ==================== QUIZ START & SHUFFLING ====================
+        function startQuizMode(presetKey) {
+            let countLimit = appSettings.questionCount;
+            let mode = appSettings.mode;
+            let shuffleQ = appSettings.shuffleQuestions;
+            let shuffleO = appSettings.shuffleOptions;
+            let title = 'Aralash test (Barcha mavzular)';
+
+            if (presetKey === 'all') {
+                countLimit = 'all';
+                mode = 'practice';
+                title = 'Aralash test (Barcha mavzular)';
+            } else if (presetKey === 'practice30') {
+                countLimit = 30;
+                mode = 'practice';
+                shuffleQ = true;
+                shuffleO = true;
+                title = 'Tezkor mashq (30 ta savol)';
+            } else if (presetKey === 'exam50') {
+                countLimit = 50;
+                mode = 'exam';
+                shuffleQ = true;
+                shuffleO = true;
+                title = 'Imtihon rejimi (50 ta savol)';
+            } else if (presetKey === 'custom') {
+                title = countLimit === 'all'
+                    ? 'Aralash test (Barcha mavzular)'
+                    : `Aralash test (${countLimit} ta savol)`;
+            }
+
+            buildAndLaunchSession(presetKey, title, mode, countLimit, shuffleQ, shuffleO);
+        }
+
+        function buildAndLaunchSession(presetKey, title, mode, countLimit, shuffleQ, shuffleO) {
+            // 1. Shuffle or order questions
+            let selected = shuffleQ ? shuffleList(RAW_QUESTIONS_201) : [...RAW_QUESTIONS_201];
+
+            // 2. Slice to desired question count if limited
+            if (countLimit !== 'all' && typeof countLimit === 'number') {
+                selected = selected.slice(0, Math.min(countLimit, selected.length));
+            }
+
+            // 3. Shuffle answer choices for each question & track new correct index
+            const prepared = selected.map(item => {
+                const tagged = item.options.map((text, idx) => ({
+                    text,
+                    isCorrect: idx === 0
+                }));
+                const orderedOptions = shuffleO ? shuffleList(tagged) : tagged;
+                const correctIndex = orderedOptions.findIndex(opt => opt.isCorrect);
+
+                return {
+                    q: item.q,
+                    options: orderedOptions.map(opt => opt.text),
+                    correctIndex
+                };
+            });
+
+            quizSession = {
+                presetKey,
+                title,
+                mode,
+                questions: prepared,
+                currentIndex: 0,
+                answers: new Array(prepared.length).fill(null),
+                reviewFilter: 'all'
+            };
+
+            persistSession();
+            renderQuestionView();
+            showView('view-quiz');
+        }
+
+        function restartShuffledTest() {
+            startQuizMode(quizSession.presetKey || 'all');
+        }
+
+        function resumeSavedQuiz() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+                    quizSession = {
+                        presetKey: parsed.presetKey || 'all',
+                        title: parsed.title || 'Aralash test (Barcha mavzular)',
+                        mode: parsed.mode || 'practice',
+                        questions: parsed.questions,
+                        currentIndex: parsed.currentIndex || 0,
+                        answers: parsed.answers || new Array(parsed.questions.length).fill(null),
+                        reviewFilter: 'all'
+                    };
+                    renderQuestionView();
+                    showView('view-quiz');
+                }
+            } catch (err) {
+                showToast('Saqlangan testni ochishda xatolik');
+            }
+        }
+
+        function persistSession() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({
+                    presetKey: quizSession.presetKey,
+                    title: quizSession.title,
+                    mode: quizSession.mode,
+                    questions: quizSession.questions,
+                    currentIndex: quizSession.currentIndex,
+                    answers: quizSession.answers
+                }));
+            } catch (err) {
+                console.warn('Session persist error:', err);
+            }
+        }
+
+        // ==================== RENDER ACTIVE QUESTION ====================
+        function renderQuestionView() {
+            const idx = quizSession.currentIndex;
+            const total = quizSession.questions.length;
+            const item = quizSession.questions[idx];
+            const selectedOption = quizSession.answers[idx];
+            const hasAnswered = selectedOption !== null;
+            const isPractice = quizSession.mode === 'practice';
+
+            // Header progress & mode badge
+            document.getElementById('quiz-counter').textContent = `Savol ${idx + 1} / ${total}`;
+            document.getElementById('quiz-subtitle').textContent = quizSession.title;
+
+            const badgeEl = document.getElementById('quiz-mode-badge');
+            if (isPractice) {
+                badgeEl.innerHTML = `<span class="text-base leading-none">∞</span><span>Cheksiz</span>`;
+                badgeEl.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2F5F4] border border-[#E2E8E6] text-gray-800 font-semibold text-[13px] sm:text-[14px] shrink-0";
+            } else {
+                badgeEl.innerHTML = `<span>📝</span><span>Imtihon</span>`;
+                badgeEl.className = "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 font-bold text-[13px] sm:text-[14px] shrink-0";
+            }
+
+            // Progress bar width
+            const pct = total > 0 ? Math.max(1, Math.round(((idx + 1) / total) * 100)) : 0;
+            document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+            // Question text
+            document.getElementById('question-heading').textContent = `${idx + 1}. ${item.q}`;
+
+            // Render A/B/C/D options
+            const optionsContainer = document.getElementById('options-list');
+            optionsContainer.innerHTML = '';
+
+            item.options.forEach((optText, optIdx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'option-btn w-full text-left p-3.5 sm:p-4 flex items-center gap-3.5';
+
+                let trailingIcon = '';
+
+                if (hasAnswered) {
+                    if (isPractice) {
+                        // Instant green/red feedback in Practice mode
+                        btn.disabled = true;
+                        if (optIdx === item.correctIndex) {
+                            btn.classList.add('option-correct');
+                            trailingIcon = `<span class="ml-auto shrink-0 text-[#2E7D32] font-extrabold text-base">✓</span>`;
+                        } else if (optIdx === selectedOption) {
+                            btn.classList.add('option-wrong');
+                            trailingIcon = `<span class="ml-auto shrink-0 text-[#C5221F] font-extrabold text-base">✕</span>`;
+                        }
+                    } else {
+                        // Exam mode: highlight chosen option without spoiling answer early
+                        if (optIdx === selectedOption) {
+                            btn.classList.add('option-selected');
+                            trailingIcon = `<span class="ml-auto shrink-0 text-[#1F6E61] font-bold text-xs px-2 py-0.5 rounded-full bg-[#1F6E61]/10">Tanlangan</span>`;
+                        }
+                    }
+                }
+
+                btn.onclick = () => onSelectOption(optIdx);
+
+                btn.innerHTML = `
+                    <span class="option-badge w-8 h-8 rounded-[10px] bg-[#EDF2F7] text-[#1A202C] font-bold text-[13.5px] flex items-center justify-center shrink-0 transition-colors">
+                        ${CHOICE_LABELS[optIdx] || (optIdx + 1)}
+                    </span>
+                    <span class="text-[14.5px] sm:text-[15.5px] font-medium text-[#1A202C] leading-snug flex-1">
+                        ${escapeHtml(optText)}
+                    </span>
+                    ${trailingIcon}
+                `;
+
+                optionsContainer.appendChild(btn);
+            });
+
+            // Instant feedback banner (Practice mode only)
+            const feedbackBox = document.getElementById('instant-feedback-box');
+            if (isPractice && hasAnswered) {
+                const isRight = selectedOption === item.correctIndex;
+                const answeredSoFar = quizSession.answers.filter(a => a !== null).length;
+                const correctSoFar = quizSession.answers.reduce((sum, ans, i) => {
+                    return sum + (ans !== null && ans === quizSession.questions[i].correctIndex ? 1 : 0);
+                }, 0);
+
+                feedbackBox.classList.remove('hidden', 'bg-[#E6F4EA]', 'text-[#1B4332]', 'bg-[#FCE8E6]', 'text-[#7F1D1D]');
+                if (isRight) {
+                    feedbackBox.classList.add('bg-[#E6F4EA]', 'text-[#1B4332]');
+                    document.getElementById('instant-feedback-message').textContent = '✓ To‘g‘ri javob!';
+                } else {
+                    feedbackBox.classList.add('bg-[#FCE8E6]', 'text-[#7F1D1D]');
+                    const rightLetter = CHOICE_LABELS[item.correctIndex] || '';
+                    document.getElementById('instant-feedback-message').textContent = `✕ Noto‘g‘ri. To‘g‘ri javob: ${rightLetter}`;
+                }
+                document.getElementById('instant-feedback-score').textContent = `Hisob: ${correctSoFar}/${answeredSoFar}`;
+            } else {
+                feedbackBox.classList.add('hidden');
+            }
+
+            // Update "Keyingi savol" button label on last question
+            const nextTextEl = document.getElementById('btn-next-text');
+            nextTextEl.textContent = (idx === total - 1) ? 'Natijani ko‘rish' : 'Keyingi savol';
+        }
+
+        function onSelectOption(optIdx) {
+            const idx = quizSession.currentIndex;
+            // In Practice mode, lock once answered so feedback is clear and immediate
+            if (quizSession.mode === 'practice' && quizSession.answers[idx] !== null) {
+                return;
+            }
+            quizSession.answers[idx] = optIdx;
+            persistSession();
+            renderQuestionView();
+        }
+
+        function handleNextQuestion() {
+            const total = quizSession.questions.length;
+            if (quizSession.currentIndex < total - 1) {
+                quizSession.currentIndex++;
+                persistSession();
+                renderQuestionView();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                completeQuizAndShowResults();
+            }
+        }
+
+        // ==================== FINISH & GRADED SUMMARY ====================
+        function openFinishModal() {
+            const total = quizSession.questions.length;
+            const answered = quizSession.answers.filter(a => a !== null).length;
+            document.getElementById('finish-modal-summary').textContent =
+                `${total} ta savoldan ${answered} tasiga javob berildi. Testni yakunlab natijani ko‘rasizmi?`;
+            document.getElementById('finish-modal').classList.remove('hidden');
+        }
+
+        function closeFinishModal() {
+            document.getElementById('finish-modal').classList.add('hidden');
+        }
+
+        function completeQuizAndShowResults() {
+            closeFinishModal();
+            localStorage.removeItem(STORAGE_KEYS.SESSION);
+
+            const total = quizSession.questions.length;
+            let correct = 0;
+            let wrong = 0;
+            let unanswered = 0;
+
+            quizSession.questions.forEach((qObj, idx) => {
+                const ans = quizSession.answers[idx];
+                if (ans === null) {
+                    unanswered++;
+                } else if (ans === qObj.correctIndex) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+            });
+
+            const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+            // Save last result to localStorage
+            try {
+                localStorage.setItem(STORAGE_KEYS.LAST_RESULT, JSON.stringify({
+                    title: quizSession.title,
+                    mode: quizSession.mode,
+                    correct,
+                    wrong,
+                    unanswered,
+                    total,
+                    percent
+                }));
+            } catch (err) {
+                console.warn('Last result save error:', err);
+            }
+
+            document.getElementById('summary-mode-label').textContent =
+                `${quizSession.title} • ${quizSession.mode === 'exam' ? 'Imtihon rejimi' : 'Mashq rejimi'}`;
+            document.getElementById('summary-percentage').textContent = `${percent}%`;
+            document.getElementById('summary-score-fraction').textContent = `${correct} / ${total} to‘g‘ri`;
+            document.getElementById('summary-correct').textContent = correct;
+            document.getElementById('summary-wrong').textContent = wrong;
+            document.getElementById('summary-unanswered').textContent = unanswered;
+
+            const iconEl = document.getElementById('summary-icon');
+            if (percent >= 85) iconEl.textContent = '🏆';
+            else if (percent >= 65) iconEl.textContent = '👏';
+            else if (percent >= 45) iconEl.textContent = '📘';
+            else iconEl.textContent = '💪';
+
+            quizSession.reviewFilter = 'all';
+            renderReviewSection();
+            showView('view-results');
+        }
+
+        function setReviewFilter(filterType) {
+            quizSession.reviewFilter = filterType;
+            const allBtn = document.getElementById('filter-btn-all');
+            const wrongBtn = document.getElementById('filter-btn-wrong');
+
+            if (filterType === 'all') {
+                allBtn.className = "px-3 py-1 rounded-full text-xs font-bold bg-[#1F6E61] text-white transition";
+                wrongBtn.className = "px-3 py-1 rounded-full text-xs font-bold bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 transition";
+            } else {
+                wrongBtn.className = "px-3 py-1 rounded-full text-xs font-bold bg-[#1F6E61] text-white transition";
+                allBtn.className = "px-3 py-1 rounded-full text-xs font-bold bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 transition";
+            }
+            renderReviewSection();
+        }
+
+        function renderReviewSection() {
+            const listEl = document.getElementById('review-list');
+            listEl.innerHTML = '';
+
+            let rendered = 0;
+
+            quizSession.questions.forEach((qObj, idx) => {
+                const userAns = quizSession.answers[idx];
+                const isCorrect = userAns === qObj.correctIndex;
+
+                if (quizSession.reviewFilter === 'wrong' && isCorrect) {
+                    return;
+                }
+                rendered++;
+
+                let statusBadge = '';
+                if (userAns === null) {
+                    statusBadge = `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-gray-100 text-gray-600">Belgilanmagan</span>`;
+                } else if (isCorrect) {
+                    statusBadge = `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#E6F4EA] text-[#2E7D32]">To‘g‘ri</span>`;
+                } else {
+                    statusBadge = `<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#FCE8E6] text-[#C5221F]">Xato</span>`;
+                }
+
+                const optionsHtml = qObj.options.map((optText, optIdx) => {
+                    let rowClasses = 'p-2.5 rounded-xl text-xs sm:text-sm border flex items-start gap-2 ';
+                    let tag = '';
+
+                    if (optIdx === qObj.correctIndex) {
+                        rowClasses += 'bg-[#E6F4EA] border-[#2E7D32] text-[#1B4332] font-semibold';
+                        tag = `<span class="ml-auto shrink-0 text-[11px] font-bold text-[#2E7D32]">To‘g‘ri javob</span>`;
+                    } else if (optIdx === userAns && userAns !== qObj.correctIndex) {
+                        rowClasses += 'bg-[#FCE8E6] border-[#C5221F] text-[#7F1D1D] font-medium';
+                        tag = `<span class="ml-auto shrink-0 text-[11px] font-bold text-[#C5221F]">Sizning tanlov</span>`;
+                    } else {
+                        rowClasses += 'bg-gray-50/80 border-gray-200/70 text-gray-600';
+                    }
+
+                    return `
+                        <div class="${rowClasses}">
+                            <span class="font-bold shrink-0">${CHOICE_LABELS[optIdx]}.</span>
+                            <span class="flex-1">${escapeHtml(optText)}</span>
+                            ${tag}
+                        </div>
+                    `;
+                }).join('');
+
+                const card = document.createElement('div');
+                card.className = 'app-card p-4 sm:p-5 space-y-2.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-[#1F6E61]">Savol ${idx + 1}</span>
+                        ${statusBadge}
+                    </div>
+                    <p class="text-sm sm:text-[15px] font-bold text-gray-900 leading-snug">
+                        ${escapeHtml(qObj.q)}
+                    </p>
+                    <div class="space-y-1.5 pt-1">
+                        ${optionsHtml}
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+
+            if (rendered === 0) {
+                listEl.innerHTML = `
+                    <div class="app-card p-6 text-center text-sm font-medium text-gray-500">
+                        🎉 Xato javoblar topilmadi! Barcha ko‘rib chiqilgan savollar to‘g‘ri.
+                    </div>
+                `;
+            }
+        }
+
+        function scrollToReview() {
+            const sec = document.getElementById('review-section');
+            if (sec) {
+                sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // ==================== SETTINGS MODAL LOGIC ====================
+        function openSettings() {
+            modalDraft = { ...appSettings };
+            syncModalUI();
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function selectModalMode(mode) {
+            modalDraft.mode = mode;
+            syncModalUI();
+        }
+
+        function selectModalCount(countVal) {
+            modalDraft.questionCount = countVal;
+            syncModalUI();
+        }
+
+        function syncModalUI() {
+            const practiceBtn = document.getElementById('mode-option-practice');
+            const examBtn = document.getElementById('mode-option-exam');
+
+            if (modalDraft.mode === 'practice') {
+                practiceBtn.className = "p-3 rounded-2xl border-2 border-[#1F6E61] bg-[#E8F3F1] text-left transition";
+                practiceBtn.querySelector('div').className = "text-sm font-bold text-[#1F6E61]";
+                practiceBtn.querySelectorAll('div')[1].className = "text-[11px] text-[#18584D] mt-0.5";
+
+                examBtn.className = "p-3 rounded-2xl border-2 border-gray-200 bg-white text-left transition";
+                examBtn.querySelector('div').className = "text-sm font-bold text-gray-900";
+                examBtn.querySelectorAll('div')[1].className = "text-[11px] text-gray-500 mt-0.5";
+            } else {
+                examBtn.className = "p-3 rounded-2xl border-2 border-[#1F6E61] bg-[#E8F3F1] text-left transition";
+                examBtn.querySelector('div').className = "text-sm font-bold text-[#1F6E61]";
+                examBtn.querySelectorAll('div')[1].className = "text-[11px] text-[#18584D] mt-0.5";
+
+                practiceBtn.className = "p-3 rounded-2xl border-2 border-gray-200 bg-white text-left transition";
+                practiceBtn.querySelector('div').className = "text-sm font-bold text-gray-900";
+                practiceBtn.querySelectorAll('div')[1].className = "text-[11px] text-gray-500 mt-0.5";
+            }
+
+            document.querySelectorAll('.modal-qcount-btn').forEach(btn => {
+                const rawAttr = btn.getAttribute('data-qcount');
+                const normalized = rawAttr === 'all' ? 'all' : Number(rawAttr);
+                if (normalized === modalDraft.questionCount) {
+                    btn.className = "modal-qcount-btn py-2 rounded-xl text-xs font-bold bg-[#1F6E61] text-white border border-[#1F6E61]";
+                } else {
+                    btn.className = "modal-qcount-btn py-2 rounded-xl text-xs font-bold border border-gray-200 text-gray-700 hover:bg-gray-50";
+                }
+            });
+
+            document.getElementById('modal-shuffle-questions').checked = Boolean(modalDraft.shuffleQuestions);
+            document.getElementById('modal-shuffle-options').checked = Boolean(modalDraft.shuffleOptions);
+        }
+
+        function saveSettingsAndStart() {
+            appSettings = {
+                ...modalDraft,
+                shuffleQuestions: document.getElementById('modal-shuffle-questions').checked,
+                shuffleOptions: document.getElementById('modal-shuffle-options').checked
+            };
+            persistSettings();
+            closeSettings();
+            startQuizMode('custom');
+        }
+
+        // ==================== UTILITIES ====================
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toastEl = document.getElementById('toast');
+            toastEl.textContent = msg;
+            toastEl.classList.remove('hidden');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.add('hidden');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
